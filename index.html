@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>My AI Chat</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0b1120; color: #e2e8f0; display: flex; height: 100dvh; overflow: hidden; }
+
+    /* Sidebar */
+    #sidebar { width: 270px; background: #0f172a; border-right: 1px solid #1e293b; display: flex; flex-direction: column; flex-shrink: 0; transition: transform 0.2s; z-index: 20; }
+    .sb-header { padding: 14px; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; }
+    .sb-header h2 { font-size: 16px; color: #93c5fd; }
+    .btn-sm { background: #1e293b; color: #e2e8f0; border: none; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+    .btn-sm:hover { background: #334155; }
+    #char-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .char-item { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; }
+    .char-item:hover { background: #1e293b; }
+    .char-item.active { background: #1e293b; border-color: #3b82f6; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; background: #1d4ed8; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; color: #fff; flex-shrink: 0; object-fit: cover; }
+    .char-info { overflow: hidden; }
+    .char-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .char-desc { font-size: 12px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Main Chat */
+    #main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    header { background: #0f172a; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; }
+    .hdr-left { display: flex; align-items: center; gap: 10px; }
+    #menu-btn { display: none; }
+    .hdr-title { font-size: 15px; font-weight: 600; color: #f8fafc; }
+    .hdr-sub { font-size: 11px; color: #64748b; }
+    .hdr-btns { display: flex; gap: 6px; }
+
+    #chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .msg-wrap { display: flex; flex-direction: column; max-width: 85%; }
+    .msg-wrap.user { align-self: flex-end; align-items: flex-end; }
+    .msg-wrap.assistant { align-self: flex-start; align-items: flex-start; }
+
+    .msg { padding: 10px 14px; border-radius: 14px; line-height: 1.5; font-size: 15px; white-space: pre-wrap; word-wrap: break-word; }
+    .msg.user { background: #1d4ed8; color: #fff; border-bottom-right-radius: 4px; }
+    .msg.assistant { background: #1e293b; color: #e2e8f0; border-bottom-left-radius: 4px; border: 1px solid #334155; }
+    .msg em.action { color: #93c5fd; font-style: italic; }
+
+    .msg-actions { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 12px; color: #64748b; padding: 0 4px; }
+    .msg-actions button { background: none; border: none; color: #64748b; cursor: pointer; font-size: 12px; padding: 2px 4px; border-radius: 4px; }
+    .msg-actions button:hover { color: #e2e8f0; background: #1e293b; }
+    .swipe-ctrl { display: inline-flex; align-items: center; gap: 4px; color: #94a3b8; }
+
+    /* Input */
+    #input-area { background: #0f172a; padding: 10px 12px; border-top: 1px solid #1e293b; display: flex; gap: 8px; align-items: flex-end; }
+    textarea#inp { flex: 1; background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 12px; padding: 10px 12px; font-size: 15px; resize: none; max-height: 130px; outline: none; line-height: 1.4; }
+    button.send { background: #2563eb; color: #fff; border: none; padding: 10px 16px; border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 15px; }
+    button.send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Modals */
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); justify-content: center; align-items: center; padding: 16px; z-index: 50; }
+    .modal { background: #0f172a; border: 1px solid #334155; border-radius: 14px; padding: 18px; width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 10px; max-height: 90dvh; overflow-y: auto; }
+    .modal h3 { font-size: 16px; color: #93c5fd; margin-bottom: 4px; }
+    .modal label { font-size: 12px; color: #94a3b8; }
+    .modal input, .modal textarea { width: 100%; background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; font-size: 14px; outline: none; }
+    .modal-btns { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; }
+    .btn-danger { background: #7f1d1d; color: #fecaca; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+
+    #sb-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 15; }
+
+    @media (max-width: 768px) {
+      #sidebar { position: fixed; top: 0; bottom: 0; left: 0; transform: translateX(-100%); }
+      #sidebar.open { transform: translateX(0); }
+      #sb-backdrop.open { display: block; }
+      #menu-btn { display: inline-block; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="sb-backdrop" onclick="toggleSidebar()"></div>
+
+  <aside id="sidebar">
+    <div class="sb-header">
+      <h2>Персонажи</h2>
+      <button class="btn-sm" onclick="openCharModal()">+ Новый</button>
+    </div>
+    <div id="char-list"></div>
+  </aside>
+
+  <div id="main">
+    <header>
+      <div class="hdr-left">
+        <button class="btn-sm" id="menu-btn" onclick="toggleSidebar()">☰</button>
+        <div>
+          <div class="hdr-title" id="active-name">Персонаж</div>
+          <div class="hdr-sub" id="active-model">nvidia/nemotron-3.5-lightning:free</div>
+        </div>
+      </div>
+      <div class="hdr-btns">
+        <button class="btn-sm" title="Настроить персонажа" onclick="openCharModal(activeCharId)">✏️</button>
+        <button class="btn-sm" title="Модель OpenRouter" onclick="openSettings()">⚙️</button>
+        <button class="btn-sm" title="Очистить чат" onclick="clearChat()">🗑</button>
+      </div>
+    </header>
+
+    <div id="chat"></div>
+
+    <div id="input-area">
+      <textarea id="inp" rows="1" placeholder="Напиши сообщение..."></textarea>
+      <button class="send" id="sendBtn" onclick="send()">➤</button>
+    </div>
+  </div>
+
+  <!-- Modal: Character -->
+  <div class="overlay" id="charModal">
+    <div class="modal">
+      <h3 id="charModalTitle">Новый персонаж</h3>
+      <label>Имя</label>
+      <input id="cName" placeholder="Например: Алиса">
+      <label>Короткое описание (видно в списке)</label>
+      <input id="cDesc" placeholder="Саркастичная подруга">
+      <label>Ссылка на аватарку (необязательно)</label>
+      <input id="cAvatar" placeholder="https://...">
+      <label>Первое сообщение (приветствие)</label>
+      <textarea id="cGreeting" rows="2" placeholder="*машет рукой* Привет! О чём поболтаем?"></textarea>
+      <label>Характер и правила (System Prompt)</label>
+      <textarea id="cPrompt" rows="5" placeholder="Ты живой персонаж... Описывай действия в *звёздочках*. Не отвечай как ИИ-ассистент."></textarea>
+      <div class="modal-btns">
+        <button class="btn-danger" id="deleteCharBtn" onclick="deleteChar()">Удалить</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button class="btn-sm" onclick="closeModals()">Отмена</button>
+          <button class="send" style="padding:8px 14px; font-size:13px;" onclick="saveChar()">Сохранить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Global Settings -->
+  <div class="overlay" id="settingsModal">
+    <div class="modal">
+      <h3>Настройки API</h3>
+      <label>Модель OpenRouter</label>
+      <input id="modelInp" value="nvidia/nemotron-3.5-lightning:free">
+      <div class="modal-btns" style="justify-content:flex-end;">
+        <button class="btn-sm" onclick="closeModals()">Отмена</button>
+        <button class="send" style="padding:8px 14px; font-size:13px;" onclick="saveSettings()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Message -->
+  <div class="overlay" id="editModal">
+    <div class="modal">
+      <h3>Редактировать сообщение</h3>
+      <textarea id="editText" rows="5"></textarea>
+      <div class="modal-btns" style="justify-content:flex-end;">
+        <button class="btn-sm" onclick="closeModals()">Отмена</button>
+        <button class="send" style="padding:8px 14px; font-size:13px;" onclick="saveEdit()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_MODEL = 'nvidia/nemotron-3.5-lightning:free';
+    const DEFAULT_CHARS = [
+      {
+        id: 'default-1',
+        name: 'Райдер',
+        desc: 'Сюжетный напарник для ролевых игр',
+        avatar: '',
+        greeting: '*прислоняется к стене и кивает в сторону неоновой вывески*\nНаконец-то ты здесь. Готов начать или сначала обсудим план?',
+        prompt: 'Ты — живой персонаж по имени Райдер в интерактивной ролевой истории. Отвечай естественно, держи характер, не упоминай, что ты ИИ. Описывай действия и эмоции в *звёздочках*, а прямую речь — обычным текстом.'
+      }
+    ];
+
+    let chars = JSON.parse(localStorage.getItem('ai_chars') || 'null') || DEFAULT_CHARS;
+    let chats = JSON.parse(localStorage.getItem('ai_chats') || '{}');
+    let model = localStorage.getItem('ai_model') || DEFAULT_MODEL;
+    let activeCharId = localStorage.getItem('ai_active_char') || chars[0].id;
+    if (!chars.find(c => c.id === activeCharId)) activeCharId = chars[0].id;
+
+    let editingCharId = null;
+    let editingMsgIdx = null;
+    let isLoading = false;
+
+    const chatEl = document.getElementById('chat');
+    const inp = document.getElementById('inp');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function saveData() {
+      localStorage.setItem('ai_chars', JSON.stringify(chars));
+      localStorage.setItem('ai_chats', JSON.stringify(chats));
+      localStorage.setItem('ai_model', model);
+      localStorage.setItem('ai_active_char', activeCharId);
+    }
+
+    function getActiveChar() {
+      return chars.find(c => c.id === activeCharId) || chars[0];
+    }
+
+    function getActiveHistory() {
+      if (!chats[activeCharId]) {
+        const c = getActiveChar();
+        chats[activeCharId] = c.greeting ? [{ role: 'assistant', variants: [c.greeting], current: 0 }] : [];
+      }
+      return chats[activeCharId];
+    }
+
+    function formatText(text) {
+      const escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return escaped.replace(/\*([^*]+)\*/g, '<em class="action">*$1*</em>');
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById('char-list');
+      list.innerHTML = '';
+      chars.forEach(c => {
+        const item = document.createElement('div');
+        item.className = 'char-item' + (c.id === activeCharId ? ' active' : '');
+        item.onclick = () => { selectChar(c.id); };
+
+        const av = c.avatar
+          ? `<img class="avatar" src="${c.avatar}" onerror="this.style.display='none'">`
+          : `<div class="avatar">${c.name.slice(0, 1).toUpperCase()}</div>`;
+
+        item.innerHTML = `
+          ${av}
+          <div class="char-info">
+            <div class="char-name">${c.name}</div>
+            <div class="char-desc">${c.desc || 'Без описания'}</div>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function renderChat() {
+      const c = getActiveChar();
+      document.getElementById('active-name').textContent = c.name;
+      document.getElementById('active-model').textContent = model;
+
+      const hist = getActiveHistory();
+      chatEl.innerHTML = '';
+
+      hist.forEach((m, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'msg-wrap ' + m.role;
+
+        const text = m.role === 'assistant' ? m.variants[m.current] : m.content;
+        const bubble = document.createElement('div');
+        bubble.className = 'msg ' + m.role;
+        bubble.innerHTML = formatText(text);
+        wrap.appendChild(bubble);
+
+        const actions = document.createElement('div');
+        actions.className = 'msg-actions';
+
+        if (m.role === 'assistant' && idx === hist.length - 1) {
+          const swipe = document.createElement('span');
+          swipe.className = 'swipe-ctrl';
+          const prevBtn = document.createElement('button');
+          prevBtn.textContent = '◀';
+          prevBtn.onclick = () => swipeMsg(idx, -1);
+          const count = document.createElement('span');
+          count.textContent = `${m.current + 1}/${m.variants.length}`;
+          const nextBtn = document.createElement('button');
+          nextBtn.textContent = '▶';
+          nextBtn.title = 'Следующий вариант (или сгенерировать новый)';
+          nextBtn.onclick = () => swipeMsg(idx, 1);
+          swipe.append(prevBtn, count, nextBtn);
+          actions.appendChild(swipe);
+        }
+
+        const editBtn = document.createElement('button');
+        editBtn.textContent = '✏️';
+        editBtn.title = 'Редактировать';
+        editBtn.onclick = () => openEdit(idx);
+        actions.appendChild(editBtn);
+
+        wrap.appendChild(actions);
+        chatEl.appendChild(wrap);
+      });
+
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function selectChar(id) {
+      activeCharId = id;
+      saveData();
+      renderSidebar();
+      renderChat();
+      if (window.innerWidth <= 768) toggleSidebar(false);
+    }
+
+    function toggleSidebar(force) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sb-backdrop');
+      const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+      sb.classList.toggle('open', open);
+      bd.classList.toggle('open', open);
+    }
+
+    function buildMessagesForAPI(histUpTo) {
+      const c = getActiveChar();
+      const apiMsgs = [{ role: 'system', content: c.prompt }];
+      histUpTo.forEach(m => {
+        apiMsgs.push({
+          role: m.role,
+          content: m.role === 'assistant' ? m.variants[m.current] : m.content
+        });
+      });
+      return apiMsgs;
+    }
+
+    async function fetchReply(apiMsgs) {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: apiMsgs, model })
+      });
+      const data = await res.json();
+      if (!data.reply) throw new Error(JSON.stringify(data));
+      return data.reply;
+    }
+
+    async function send() {
+      const text = inp.value.trim();
+      if (!text || isLoading) return;
+      isLoading = true;
+      sendBtn.disabled = true;
+
+      const hist = getActiveHistory();
+      hist.push({ role: 'user', content: text });
+      inp.value = '';
+      saveData();
+      renderChat();
+
+      try {
+        const reply = await fetchReply(buildMessagesForAPI(hist));
+        hist.push({ role: 'assistant', variants: [reply], current: 0 });
+        saveData();
+        renderChat();
+      } catch (e) {
+        alert('Ошибка API: ' + e.message);
+      }
+      isLoading = false;
+      sendBtn.disabled = false;
+    }
+
+    async function swipeMsg(idx, dir) {
+      if (isLoading) return;
+      const hist = getActiveHistory();
+      const m = hist[idx];
+      if (dir === -1) {
+        if (m.current > 0) {
+          m.current--;
+          saveData();
+          renderChat();
+        }
+      } else {
+        if (m.current < m.variants.length - 1) {
+          m.current++;
+          saveData();
+          renderChat();
+        } else {
+          isLoading = true;
+          sendBtn.disabled = true;
+          try {
+            const reply = await fetchReply(buildMessagesForAPI(hist.slice(0, idx)));
+            m.variants.push(reply);
+            m.current = m.variants.length - 1;
+            saveData();
+            renderChat();
+          } catch (e) {
+            alert('Ошибка API: ' + e.message);
+          }
+          isLoading = false;
+          sendBtn.disabled = false;
+        }
+      }
+    }
+
+    function openEdit(idx) {
+      editingMsgIdx = idx;
+      const m = getActiveHistory()[idx];
+      document.getElementById('editText').value = m.role === 'assistant' ? m.variants[m.current] : m.content;
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function saveEdit() {
+      const val = document.getElementById('editText').value;
+      const m = getActiveHistory()[editingMsgIdx];
+      if (m.role === 'assistant') m.variants[m.current] = val;
+      else m.content = val;
+      saveData();
+      renderChat();
+      closeModals();
+    }
+
+    function clearChat() {
+      if (confirm('Очистить переписку с этим персонажем?')) {
+        const c = getActiveChar();
+        chats[activeCharId] = c.greeting ? [{ role: 'assistant', variants: [c.greeting], current: 0 }] : [];
+        saveData();
+        renderChat();
+      }
+    }
+
+    function openCharModal(id = null) {
+      editingCharId = id;
+      const delBtn = document.getElementById('deleteCharBtn');
+      if (id) {
+        const c = chars.find(x => x.id === id);
+        document.getElementById('charModalTitle').textContent = 'Настроить персонажа';
+        document.getElementById('cName').value = c.name;
+        document.getElementById('cDesc').value = c.desc;
+        document.getElementById('cAvatar').value = c.avatar;
+        document.getElementById('cGreeting').value = c.greeting;
+        document.getElementById('cPrompt').value = c.prompt;
+        delBtn.style.display = chars.length > 1 ? 'inline-block' : 'none';
+      } else {
+        document.getElementById('charModalTitle').textContent = 'Новый персонаж';
+        document.getElementById('cName').value = '';
+        document.getElementById('cDesc').value = '';
+        document.getElementById('cAvatar').value = '';
+        document.getElementById('cGreeting').value = '';
+        document.getElementById('cPrompt').value = 'Ты — живой персонаж. Описывай действия в *звёздочках*. Не отвечай как ИИ-ассистент.';
+        delBtn.style.display = 'none';
+      }
+      document.getElementById('charModal').style.display = 'flex';
+    }
+
+    function saveChar() {
+      const name = document.getElementById('cName').value.trim();
+      if (!name) return alert('Укажи имя персонажа');
+      const data = {
+        name,
+        desc: document.getElementById('cDesc').value.trim(),
+        avatar: document.getElementById('cAvatar').value.trim(),
+        greeting: document.getElementById('cGreeting').value.trim(),
+        prompt: document.getElementById('cPrompt').value.trim()
+      };
+      if (editingCharId) {
+        const c = chars.find(x => x.id === editingCharId);
+        Object.assign(c, data);
+      } else {
+        const id = 'char-' + Date.now();
+        chars.push({ id, ...data });
+        activeCharId = id;
+      }
+      saveData();
+      renderSidebar();
+      renderChat();
+      closeModals();
+    }
+
+    function deleteChar() {
+      if (!editingCharId || chars.length <= 1) return;
+      if (!confirm('Удалить персонажа и всю переписку с ним?')) return;
+      chars = chars.filter(c => c.id !== editingCharId);
+      delete chats[editingCharId];
+      if (activeCharId === editingCharId) activeCharId = chars[0].id;
+      saveData();
+      renderSidebar();
+      renderChat();
+      closeModals();
+    }
+
+    function openSettings() {
+      document.getElementById('modelInp').value = model;
+      document.getElementById('settingsModal').style.display = 'flex';
+    }
+
+    function saveSettings() {
+      model = document.getElementById('modelInp').value.trim() || DEFAULT_MODEL;
+      saveData();
+      renderChat();
+      closeModals();
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.overlay').forEach(el => el.style.display = 'none');
+    }
+
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+    });
+
+    renderSidebar();
+    renderChat();
+  </script>
+</body>
+</html>
