@@ -4,7 +4,8 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { messages, model } = req.body;
+    const { messages, model, temperature = 0.85, stream = true } = req.body;
+
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -13,14 +14,37 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         model: model || 'nvidia/nemotron-3.5-lightning:free',
-        messages: messages
+        messages,
+        temperature,
+        stream
       })
     });
 
-    const data = await response.json();
-    if (!response.ok) return res.status(response.status).json(data);
+    if (!response.ok) {
+      const errText = await response.text();
+      return res.status(response.status).json({ error: errText });
+    }
 
-    res.status(200).json({ reply: data.choices[0].message.content });
+    if (!stream) {
+      const data = await response.json();
+      return res.status(200).json({ reply: data.choices?.[0]?.message?.content || '' });
+    }
+
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      'Connection': 'keep-alive'
+    });
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      res.write(decoder.decode(value, { stream: true }));
+    }
+    res.end();
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
