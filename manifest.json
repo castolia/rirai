@@ -3,6 +3,6 @@
   "short_name": "rirai",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#050506",
-  "theme_color": "#050506"
+  "background_color": "#040405",
+  "theme_color": "#040405"
 }
