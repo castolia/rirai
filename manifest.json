@@ -1,8 +1,8 @@
 {
-  "name": "My AI Chat",
-  "short_name": "MyAI",
+  "name": "rirai",
+  "short_name": "rirai",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b1120",
-  "theme_color": "#0f172a"
+  "background_color": "#050506",
+  "theme_color": "#050506"
 }
