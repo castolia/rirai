@@ -5,127 +5,136 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>rirai</title>
   <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#040405">
+  <meta name="theme-color" content="#030304">
   <style>
     :root {
-      --bg: #040405;
-      --glass: rgba(255, 255, 255, 0.05);
-      --glass-elev: rgba(255, 255, 255, 0.09);
-      --glass-border: rgba(255, 255, 255, 0.13);
-      --rim: rgba(255, 255, 255, 0.32);
+      --bg: #030304;
       --ink: #f6f7f9;
-      --muted: #8e94a0;
+      --muted: #9399a6;
       --accent: #3b82f6;
-      --accent-soft: rgba(59, 130, 246, 0.18);
-      --accent-glow: rgba(59, 130, 246, 0.34);
-      --spring: cubic-bezier(0.2, 1.18, 0.3, 1);
+      --accent-soft: rgba(59, 130, 246, 0.22);
+      --accent-glow: rgba(59, 130, 246, 0.42);
+      --spring: cubic-bezier(0.2, 1.2, 0.3, 1);
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; }
 
-    /* Ambient iOS 27 aura */
-    .aura {
-      position: fixed; inset: -30%; pointer-events: none; z-index: 0;
-      background:
-        radial-gradient(ellipse 46% 36% at 16% 10%, rgba(255, 255, 255, 0.075), transparent 70%),
-        radial-gradient(ellipse 52% 42% at 86% 88%, var(--accent-soft), transparent 72%),
-        radial-gradient(circle at 55% 45%, rgba(255, 255, 255, 0.025), transparent 60%);
-      filter: blur(18px);
+    /* Refracting background blobs so glass distortion is visible */
+    .liquid-bg { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; background: radial-gradient(circle at 50% 0%, #111318 0%, #030304 68%); }
+    .blob {
+      position: absolute; border-radius: 999px; filter: blur(46px); opacity: 0.72;
+      animation: drift 16s ease-in-out infinite alternate;
+    }
+    .blob.b1 { width: 420px; height: 420px; left: -6%; top: -8%; background: radial-gradient(circle, rgba(255,255,255,0.22), transparent 70%); }
+    .blob.b2 { width: 480px; height: 480px; right: -10%; bottom: -12%; background: radial-gradient(circle, var(--accent-soft), transparent 72%); animation-delay: -5s; }
+    .blob.b3 { width: 320px; height: 320px; left: 48%; top: 38%; background: radial-gradient(circle, rgba(255,255,255,0.11), transparent 70%); animation-delay: -9s; }
+    @keyframes drift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(36px, -28px, 0) scale(1.12); }
     }
 
     .app { position: relative; z-index: 1; display: flex; height: 100dvh; width: 100%; }
 
+    /* True Liquid Glass surface */
     .lg {
       position: relative;
-      background: linear-gradient(165deg, rgba(255,255,255,0.085), rgba(255,255,255,0.025));
-      backdrop-filter: blur(28px) saturate(165%);
-      -webkit-backdrop-filter: blur(28px) saturate(165%);
-      border: 1px solid var(--glass-border);
+      background:
+        radial-gradient(var(--gx, 50%) var(--gy, 0%) at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,0.24), transparent 55%),
+        linear-gradient(155deg, rgba(255,255,255,0.11), rgba(255,255,255,0.018) 45%, rgba(255,255,255,0.06));
+      backdrop-filter: url(#liquid-lens) blur(22px) contrast(1.08) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) contrast(1.08) saturate(165%);
+      border: 1px solid rgba(255,255,255,0.18);
       box-shadow:
-        inset 0 1px 0 var(--rim),
-        inset 0 -1px 0 rgba(255,255,255,0.05),
-        0 18px 46px rgba(0, 0, 0, 0.62);
+        inset 0 1.5px 1px rgba(255,255,255,0.42),
+        inset 0 -1.5px 1px rgba(255,255,255,0.08),
+        inset 1px 0 1px rgba(255,255,255,0.14),
+        0 22px 54px rgba(0,0,0,0.68),
+        0 0 0 1px rgba(0,0,0,0.35);
     }
-    .lg::after {
+    .lg::before {
       content: "";
-      position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-      background: linear-gradient(125deg, rgba(255,255,255,0.14) 0%, transparent 38%, transparent 100%);
-      opacity: 0.55;
+      position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; padding: 1px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.55), var(--accent-soft) 45%, rgba(255,255,255,0.08) 78%, rgba(255,255,255,0.34));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+      opacity: 0.7;
     }
 
     svg.ico { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
 
     /* Sidebar */
     #sidebar {
-      width: 300px; margin: 14px 0 14px 14px; border-radius: 30px;
+      width: 300px; margin: 14px 0 14px 14px; border-radius: 32px;
       display: flex; flex-direction: column; flex-shrink: 0; z-index: 30;
       transition: transform 0.36s var(--spring);
     }
-    .sb-top { padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .sb-top { padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.08); }
     .brand { display: flex; align-items: center; gap: 11px; }
     .brand-mark {
       width: 36px; height: 36px; border-radius: 14px;
-      background: linear-gradient(150deg, rgba(255,255,255,0.2), rgba(255,255,255,0.03));
-      border: 1px solid var(--rim); display: grid; place-items: center;
-      color: var(--accent); box-shadow: 0 0 24px var(--accent-glow);
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.35), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.36); display: grid; place-items: center;
+      color: var(--accent); box-shadow: 0 0 26px var(--accent-glow), inset 0 1px 1px rgba(255,255,255,0.6);
     }
     .brand-name { font-size: 16px; font-weight: 650; letter-spacing: -0.025em; }
     .brand-tag { font-size: 11px; color: var(--muted); }
 
     #char-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
     .char-card {
-      display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 20px;
+      display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 22px;
       cursor: pointer; border: 1px solid transparent; transition: 0.22s var(--ease);
     }
-    .char-card:hover { background: rgba(255,255,255,0.055); }
+    .char-card:hover { background: rgba(255,255,255,0.06); }
     .char-card.active {
-      background: linear-gradient(135deg, rgba(255,255,255,0.12), var(--accent-soft));
-      border-color: rgba(255,255,255,0.22);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+      background: linear-gradient(135deg, rgba(255,255,255,0.16), var(--accent-soft));
+      border-color: rgba(255,255,255,0.32); box-shadow: inset 0 1px 1px rgba(255,255,255,0.42);
     }
     .avatar {
-      width: 40px; height: 40px; border-radius: 15px; background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.18); color: var(--ink); font-weight: 600; font-size: 15px;
+      width: 40px; height: 40px; border-radius: 15px; background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.28); color: var(--ink); font-weight: 600; font-size: 15px;
       display: grid; place-items: center; flex-shrink: 0; object-fit: cover;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.4);
     }
     .char-meta { min-width: 0; }
-    .char-name { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .char-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .char-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-    .sb-foot { padding: 10px; border-top: 1px solid rgba(255,255,255,0.07); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sb-foot { padding: 10px; border-top: 1px solid rgba(255,255,255,0.08); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     /* Stage */
     #stage { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
     header.top-lg {
-      margin: 14px 14px 0; padding: 10px 14px; border-radius: 28px;
+      margin: 14px 14px 0; padding: 10px 14px; border-radius: 30px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .hdr-l { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .hdr-title { font-size: 15px; font-weight: 650; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hdr-title { font-size: 15px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hdr-model { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hdr-r { display: flex; gap: 6px; }
 
     .btn {
       position: relative; z-index: 1;
-      background: rgba(255,255,255,0.065); border: 1px solid rgba(255,255,255,0.14); color: var(--ink);
-      border-radius: 16px; padding: 8px 12px; font-size: 13px; cursor: pointer;
+      background: linear-gradient(160deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.2); color: var(--ink);
+      border-radius: 17px; padding: 8px 12px; font-size: 13px; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.34);
       transition: transform 0.18s var(--spring), background 0.18s var(--ease);
     }
-    .btn:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.28); }
-    .btn:active { transform: scale(0.95); }
+    .btn:hover { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.36); }
+    .btn:active { transform: scale(0.94); }
     .btn.accent {
-      background: linear-gradient(160deg, rgba(255,255,255,0.24), transparent), var(--accent);
-      border-color: rgba(255,255,255,0.34); color: #fff; font-weight: 600;
-      box-shadow: 0 8px 24px var(--accent-glow);
+      background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.42), transparent 65%), var(--accent);
+      border-color: rgba(255,255,255,0.45); color: #fff; font-weight: 600;
+      box-shadow: 0 10px 28px var(--accent-glow), inset 0 1px 1px rgba(255,255,255,0.55);
     }
-    .btn.danger { color: #fda4af; border-color: rgba(244,63,94,0.35); background: rgba(244,63,94,0.11); }
+    .btn.danger { color: #fda4af; border-color: rgba(244,63,94,0.38); background: rgba(244,63,94,0.12); }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .icon-only { width: 38px; height: 38px; padding: 0; }
 
     /* Chat */
-    #chat { flex: 1; overflow-y: auto; padding: 22px 20px 140px; display: flex; flex-direction: column; gap: 18px; scroll-behavior: smooth; }
+    #chat { flex: 1; overflow-y: auto; padding: 22px 20px 142px; display: flex; flex-direction: column; gap: 18px; scroll-behavior: smooth; }
     .msg-row { display: flex; gap: 10px; max-width: 740px; width: 100%; animation: msgSpring 0.34s var(--spring); }
     .msg-row.user { align-self: flex-end; flex-direction: row-reverse; }
     .msg-row.assistant { align-self: flex-start; }
@@ -133,7 +142,7 @@
     body.hide-user-avatar .msg-row.user .avatar { display: none; }
 
     @keyframes msgSpring {
-      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
@@ -143,21 +152,27 @@
     .msg-row.assistant .msg-col { align-items: flex-start; }
 
     .bubble {
-      padding: 12px 16px; border-radius: 22px;
-      font-size: 15px; line-height: 1.6; letter-spacing: -0.008em;
-      white-space: pre-wrap; word-wrap: break-word;
+      position: relative; padding: 12px 17px; border-radius: 24px;
+      font-size: 15px; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word;
     }
     .msg-row.assistant .bubble {
-      background: linear-gradient(165deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
-      backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.14);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22); border-bottom-left-radius: 7px;
+      background:
+        radial-gradient(120% 80% at 15% 0%, rgba(255,255,255,0.18), transparent 60%),
+        linear-gradient(165deg, rgba(255,255,255,0.09), rgba(255,255,255,0.02));
+      backdrop-filter: url(#liquid-lens) blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid rgba(255,255,255,0.2);
+      box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.38), inset 0 -1px 0 rgba(255,255,255,0.08), 0 12px 32px rgba(0,0,0,0.45);
+      border-bottom-left-radius: 8px;
     }
     .msg-row.user .bubble {
-      background: linear-gradient(160deg, rgba(255,255,255,0.26), rgba(255,255,255,0.05)), var(--accent);
-      border: 1px solid rgba(255,255,255,0.34); color: #fff; border-bottom-right-radius: 7px;
-      box-shadow: 0 12px 30px var(--accent-glow);
+      background:
+        radial-gradient(120% 90% at 20% 0%, rgba(255,255,255,0.44), transparent 62%),
+        linear-gradient(160deg, rgba(255,255,255,0.22), rgba(255,255,255,0.04)), var(--accent);
+      border: 1px solid rgba(255,255,255,0.44); color: #fff; border-bottom-right-radius: 8px;
+      box-shadow: 0 14px 34px var(--accent-glow), inset 0 1.5px 1px rgba(255,255,255,0.58);
     }
-    .bubble em.act { color: var(--accent); filter: brightness(1.38); font-style: italic; }
+    .bubble em.act { color: var(--accent); filter: brightness(1.42); font-style: italic; }
 
     body.compact-chat #chat { gap: 10px; }
     body.compact-chat .bubble { padding: 8px 13px; font-size: 14px; line-height: 1.46; }
@@ -181,14 +196,14 @@
     .dots i:nth-child(3) { animation-delay: 0.36s; }
     @keyframes wave { 0%,80%,100% { transform: translateY(0); opacity: 0.35; } 40% { transform: translateY(-3px); opacity: 1; } }
 
-    /* Floating iOS 27 Dock */
+    /* Floating Liquid Dock */
     .dock {
       position: fixed; left: 314px; right: 14px; bottom: 16px;
       display: flex; flex-direction: column; align-items: center; gap: 9px;
       pointer-events: none; z-index: 20;
     }
     .composer {
-      pointer-events: auto; width: 100%; max-width: 740px; border-radius: 30px;
+      pointer-events: auto; width: 100%; max-width: 740px; border-radius: 32px;
       padding: 8px 8px 8px 18px; display: flex; align-items: flex-end; gap: 8px;
     }
     #inp {
@@ -199,13 +214,14 @@
     #inp::placeholder { color: var(--muted); }
     .send-btn {
       position: relative; z-index: 1; width: 42px; height: 42px; border-radius: 18px;
-      background: linear-gradient(160deg, rgba(255,255,255,0.24), transparent), var(--accent);
-      border: 1px solid rgba(255,255,255,0.34); color: #fff; cursor: pointer;
-      display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 8px 24px var(--accent-glow);
+      background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.45), transparent 65%), var(--accent);
+      border: 1px solid rgba(255,255,255,0.45); color: #fff; cursor: pointer;
+      display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 10px 26px var(--accent-glow), inset 0 1px 1px rgba(255,255,255,0.6);
       transition: transform 0.18s var(--spring);
     }
     .send-btn:active { transform: scale(0.92); }
-    .send-btn.stop { background: rgba(244,63,94,0.22); border-color: rgba(244,63,94,0.55); color: #fecdd3; box-shadow: none; }
+    .send-btn.stop { background: rgba(244,63,94,0.24); border-color: rgba(244,63,94,0.6); color: #fecdd3; box-shadow: none; }
 
     .floating-bar { pointer-events: auto; border-radius: 999px; padding: 5px 10px; display: flex; align-items: center; gap: 4px; }
     .bar-item {
@@ -213,19 +229,19 @@
       padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 500; cursor: pointer;
       display: inline-flex; align-items: center; gap: 6px; transition: 0.18s var(--ease);
     }
-    .bar-item svg.ico { width: 15px; height: 15px; color: var(--accent); }
-    .bar-item:hover, .bar-item.active { color: var(--ink); background: rgba(255,255,255,0.1); }
+    .bar-item svg.ico { width: 15px; height: 15px; color: var(--accent); filter: drop-shadow(0 0 8px var(--accent-glow)); }
+    .bar-item:hover, .bar-item.active { color: var(--ink); background: rgba(255,255,255,0.12); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3); }
 
     /* Modals */
-    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(12px); justify-content: center; align-items: center; padding: 16px; z-index: 60; }
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(14px); justify-content: center; align-items: center; padding: 16px; z-index: 60; }
     .overlay.open { display: flex; }
-    .modal { width: 100%; max-width: 540px; max-height: 88dvh; overflow-y: auto; border-radius: 30px; padding: 22px; display: flex; flex-direction: column; gap: 11px; animation: modalPop 0.32s var(--spring); }
+    .modal { width: 100%; max-width: 540px; max-height: 88dvh; overflow-y: auto; border-radius: 32px; padding: 22px; display: flex; flex-direction: column; gap: 11px; animation: modalPop 0.32s var(--spring); }
     @keyframes modalPop { from { opacity: 0; transform: scale(0.95) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
     .modal h3, .modal label, .modal .modal-foot, .modal .persona-list, .modal .swatches, .modal .check-row { position: relative; z-index: 1; }
     .modal h3 { font-size: 16px; font-weight: 650; }
     .modal label { font-size: 12px; color: var(--muted); }
     .modal input, .modal textarea, .modal select {
-      position: relative; z-index: 1; width: 100%; background: rgba(0,0,0,0.36); border: 1px solid rgba(255,255,255,0.14);
+      position: relative; z-index: 1; width: 100%; background: rgba(0,0,0,0.38); border: 1px solid rgba(255,255,255,0.16);
       color: var(--ink); border-radius: 16px; padding: 10px 12px; font-size: 14px; outline: none;
     }
     .modal input:focus, .modal textarea:focus, .modal select:focus { border-color: var(--accent); }
@@ -233,8 +249,8 @@
     .persona-list { display: flex; flex-direction: column; gap: 6px; }
     .persona-item {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 10px 12px; border-radius: 16px; background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.1); cursor: pointer;
+      padding: 10px 12px; border-radius: 16px; background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12); cursor: pointer;
     }
     .persona-item.active { border-color: var(--accent); background: var(--accent-soft); }
 
@@ -260,7 +276,21 @@
   </style>
 </head>
 <body>
-  <div class="aura" aria-hidden="true"></div>
+  <!-- SVG Refraction Lens for true Liquid Glass -->
+  <svg width="0" height="0" style="position:fixed;pointer-events:none" aria-hidden="true">
+    <defs>
+      <filter id="liquid-lens" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="11" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="liquid-bg" aria-hidden="true">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
   <div id="backdrop" onclick="toggleSidebar(false)"></div>
 
   <div class="app">
@@ -272,7 +302,7 @@
           </div>
           <div>
             <div class="brand-name">rirai</div>
-            <div class="brand-tag" id="sb-persona-tag">iOS 27 Glass</div>
+            <div class="brand-tag" id="sb-persona-tag">Liquid Glass</div>
           </div>
         </div>
         <button class="btn accent" onclick="openCharModal()">+ Новый</button>
@@ -430,20 +460,16 @@
 
   <script>
     const ACCENTS = [
-      { name: 'Cobalt', hex: '#3b82f6', soft: 'rgba(59,130,246,0.18)', glow: 'rgba(59,130,246,0.34)' },
-      { name: 'Silver', hex: '#e5e7eb', soft: 'rgba(229,231,235,0.16)', glow: 'rgba(255,255,255,0.26)' },
-      { name: 'Emerald', hex: '#10b981', soft: 'rgba(16,185,129,0.18)', glow: 'rgba(16,185,129,0.34)' },
-      { name: 'Amber', hex: '#f59e0b', soft: 'rgba(245,158,11,0.18)', glow: 'rgba(245,158,11,0.34)' },
-      { name: 'Rose', hex: '#f43f5e', soft: 'rgba(244,63,94,0.18)', glow: 'rgba(244,63,94,0.34)' }
+      { name: 'Cobalt', hex: '#3b82f6', soft: 'rgba(59,130,246,0.22)', glow: 'rgba(59,130,246,0.42)' },
+      { name: 'Silver', hex: '#e5e7eb', soft: 'rgba(229,231,235,0.18)', glow: 'rgba(255,255,255,0.32)' },
+      { name: 'Emerald', hex: '#10b981', soft: 'rgba(16,185,129,0.22)', glow: 'rgba(16,185,129,0.42)' },
+      { name: 'Amber', hex: '#f59e0b', soft: 'rgba(245,158,11,0.22)', glow: 'rgba(245,158,11,0.42)' },
+      { name: 'Rose', hex: '#f43f5e', soft: 'rgba(244,63,94,0.22)', glow: 'rgba(244,63,94,0.42)' }
     ];
     const DEFAULT_MODEL = 'nvidia/nemotron-3.5-lightning:free';
     const DEFAULT_PERSONAS = [{ id: 'p-default', name: 'Я', desc: 'Спокойный собеседник.' }];
     const DEFAULT_CHARS = [{
-      id: 'char-rider',
-      name: 'Райдер',
-      desc: 'Сюжетный напарник',
-      avatar: '',
-      personaId: '',
+      id: 'char-rider', name: 'Райдер', desc: 'Сюжетный напарник', avatar: '', personaId: '',
       greeting: '*прислоняется к стене и кивает*\nНаконец-то ты здесь, {{user}}. Начнём с плана или сразу в дело?',
       prompt: 'Ты — живой персонаж {{char}} в rirai. Не упоминай, что ты ИИ. Действия пиши в *звёздочках*, речь — обычным текстом.',
       memory: ''
@@ -452,7 +478,6 @@
     let personas = JSON.parse(localStorage.getItem('rirai_personas') || 'null') || DEFAULT_PERSONAS;
     let activePersonaId = localStorage.getItem('rirai_active_persona') || personas[0].id;
     if (!personas.some(p => p.id === activePersonaId)) activePersonaId = personas[0].id;
-
     let chars = JSON.parse(localStorage.getItem('rirai_chars') || 'null') || DEFAULT_CHARS;
     let chats = JSON.parse(localStorage.getItem('rirai_chats') || '{}');
     let styleRules = localStorage.getItem('rirai_style_rules') || 'Отвечай живо, естественно, без шаблонов ИИ-ассистента.';
@@ -472,15 +497,23 @@
     const sendBtn = document.getElementById('sendBtn');
     const sendIco = document.getElementById('sendIco');
 
+    /* Specular highlight tracking on Liquid Glass */
+    document.addEventListener('pointermove', e => {
+      document.querySelectorAll('.lg').forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (e.clientX >= r.left - 80 && e.clientX <= r.right + 80 && e.clientY >= r.top - 80 && e.clientY <= r.bottom + 80) {
+          el.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+          el.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
+        }
+      });
+    }, { passive: true });
+
     function setBusyState(state) {
       busy = state;
       sendBtn.classList.toggle('stop', state);
-      sendIco.innerHTML = state
-        ? '<rect x="6" y="6" width="12" height="12" rx="2"/>'
-        : '<path d="M5 12h14M13 6l6 6-6 6"/>';
+      sendIco.innerHTML = state ? '<rect x="6" y="6" width="12" height="12" rx="2"/>' : '<path d="M5 12h14M13 6l6 6-6 6"/>';
       sendBtn.setAttribute('aria-label', state ? 'Остановить' : 'Отправить');
     }
-
     function applyPrefs() {
       const a = ACCENTS.find(x => x.hex === accentHex) || ACCENTS[0];
       document.documentElement.style.setProperty('--accent', a.hex);
@@ -490,7 +523,6 @@
       document.body.classList.toggle('hide-user-avatar', !!uiPrefs.hideUserAv);
       document.body.classList.toggle('quiet-tools', !!uiPrefs.quietTools);
     }
-
     function saveAll() {
       localStorage.setItem('rirai_personas', JSON.stringify(personas));
       localStorage.setItem('rirai_active_persona', activePersonaId);
@@ -504,42 +536,21 @@
       localStorage.setItem('rirai_accent', accentHex);
       localStorage.setItem('rirai_active', activeCharId);
     }
-
     function activeChar() { return chars.find(c => c.id === activeCharId) || chars[0]; }
     function personaForChar(c) { return personas.find(p => p.id === (c?.personaId || activePersonaId)) || personas[0]; }
-    function applyMacros(text, c) {
-      const p = personaForChar(c);
-      return (text || '').replace(/\{\{user\}\}/g, p?.name || 'Я').replace(/\{\{char\}\}/g, c?.name || 'Персонаж');
-    }
-
+    function applyMacros(text, c) { const p = personaForChar(c); return (text || '').replace(/\{\{user\}\}/g, p?.name || 'Я').replace(/\{\{char\}\}/g, c?.name || 'Персонаж'); }
     function activeHist() {
-      if (!chats[activeCharId]) {
-        const c = activeChar();
-        const greet = applyMacros(c.greeting, c);
-        chats[activeCharId] = greet ? [{ role: 'assistant', variants: [greet], current: 0 }] : [];
-      }
+      if (!chats[activeCharId]) { const c = activeChar(), greet = applyMacros(c.greeting, c); chats[activeCharId] = greet ? [{ role: 'assistant', variants: [greet], current: 0 }] : []; }
       return chats[activeCharId];
     }
-
-    function fmt(text) {
-      const esc = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-      return esc.replace(/\*([^*]+)\*/g, '<em class="act">*$1*</em>');
-    }
-
-    function avatarHTML(c, cls = 'avatar') {
-      if (c.avatar) return `<img class="${cls}" src="${c.avatar}" alt="">`;
-      return `<div class="${cls}">${(c.name || '?')[0].toUpperCase()}</div>`;
-    }
-
-    function scrollToBottom(force = false) {
-      if (force || !userScrolledUp) chatEl.scrollTop = chatEl.scrollHeight;
-    }
+    function fmt(text) { return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\*([^*]+)\*/g, '<em class="act">*$1*</em>'); }
+    function avatarHTML(c, cls = 'avatar') { return c.avatar ? `<img class="${cls}" src="${c.avatar}" alt="">` : `<div class="${cls}">${(c.name || '?')[0].toUpperCase()}</div>`; }
+    function scrollToBottom(force = false) { if (force || !userScrolledUp) chatEl.scrollTop = chatEl.scrollHeight; }
 
     function renderSidebar() {
       const p = personaForChar(activeChar());
       document.getElementById('sb-persona-tag').textContent = `Персона: ${p.name}`;
-      const list = document.getElementById('char-list');
-      list.innerHTML = '';
+      const list = document.getElementById('char-list'); list.innerHTML = '';
       chars.forEach(c => {
         const el = document.createElement('div');
         el.className = 'char-card' + (c.id === activeCharId ? ' active' : '');
@@ -553,37 +564,27 @@
       const c = activeChar(), p = personaForChar(c);
       document.getElementById('hdr-name').textContent = c.name;
       document.getElementById('hdr-model').textContent = `${model} · ${p.name}`;
-      const hist = activeHist();
-      chatEl.innerHTML = '';
-      streamBubbleEl = null;
-
+      const hist = activeHist(); chatEl.innerHTML = ''; streamBubbleEl = null;
       hist.forEach((m, i) => {
-        const row = document.createElement('div');
-        row.className = 'msg-row ' + m.role;
+        const row = document.createElement('div'); row.className = 'msg-row ' + m.role;
         const av = m.role === 'assistant' ? avatarHTML(c) : `<div class="avatar">${(p.name || 'Я')[0].toUpperCase()}</div>`;
         const text = m.role === 'assistant' ? m.variants[m.current] : m.content;
         let tools = '';
-        if (m.role === 'assistant' && i === hist.length - 1) {
-          tools += `<button class="t-btn" onclick="swipe(${i},-1)">‹</button><span>${m.current + 1}/${m.variants.length}</span><button class="t-btn" onclick="swipe(${i},1)">›</button>`;
-        }
+        if (m.role === 'assistant' && i === hist.length - 1) tools += `<button class="t-btn" onclick="swipe(${i},-1)">‹</button><span>${m.current + 1}/${m.variants.length}</span><button class="t-btn" onclick="swipe(${i},1)">›</button>`;
         tools += `<button class="t-btn" onclick="openEdit(${i})">Правка</button><button class="t-btn" onclick="delMsg(${i})">Удалить</button>`;
         row.innerHTML = `${av}<div class="msg-col"><div class="bubble">${fmt(text)}</div><div class="msg-tools">${tools}</div></div>`;
         chatEl.appendChild(row);
       });
-
       if (showTyping) {
-        const row = document.createElement('div');
-        row.className = 'msg-row assistant';
+        const row = document.createElement('div'); row.className = 'msg-row assistant';
         row.innerHTML = `${avatarHTML(c)}<div class="msg-col"><div class="bubble"><span class="dots"><i></i><i></i><i></i></span></div></div>`;
-        chatEl.appendChild(row);
-        streamBubbleEl = row.querySelector('.bubble');
+        chatEl.appendChild(row); streamBubbleEl = row.querySelector('.bubble');
       }
       scrollToBottom(true);
     }
 
     function buildMessages(histSlice) {
-      const c = activeChar(), p = personaForChar(c);
-      const sysParts = [applyMacros(c.prompt, c)];
+      const c = activeChar(), p = personaForChar(c), sysParts = [applyMacros(c.prompt, c)];
       if (styleRules) sysParts.push('Правила стиля:\n' + styleRules);
       if (bannedWords.trim()) sysParts.push('Не используй слова/фразы: ' + bannedWords.trim());
       if (c.memory) sysParts.push('Память мира:\n' + applyMacros(c.memory, c));
@@ -595,18 +596,10 @@
 
     async function streamReply(histSlice) {
       abortCtrl = new AbortController();
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: abortCtrl.signal,
-        body: JSON.stringify({ messages: buildMessages(histSlice), model, temperature: temp, stream: true })
-      });
+      const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: abortCtrl.signal, body: JSON.stringify({ messages: buildMessages(histSlice), model, temperature: temp, stream: true }) });
       if (!res.ok) throw new Error(await res.text());
-
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
+      const reader = res.body.getReader(), decoder = new TextDecoder();
       let buf = '', targetText = '', shownText = '', streamDone = false, stopped = false;
-
       const paceLoop = new Promise(resolve => {
         let lastTime = 0;
         const step = now => {
@@ -615,243 +608,104 @@
             const speed = backlog > 60 ? 6 : backlog > 24 ? 3 : 1;
             if (!lastTime || now - lastTime >= 16) {
               shownText = targetText.slice(0, shownText.length + speed);
-              if (streamBubbleEl) {
-                streamBubbleEl.innerHTML = fmt(shownText) + ((streamDone || stopped) && shownText.length >= targetText.length ? '' : '<span class="stream-caret"></span>');
-                scrollToBottom(false);
-              }
+              if (streamBubbleEl) { streamBubbleEl.innerHTML = fmt(shownText) + ((streamDone || stopped) && shownText.length >= targetText.length ? '' : '<span class="stream-caret"></span>'); scrollToBottom(false); }
               lastTime = now;
             }
-          } else if (streamDone || stopped) {
-            if (streamBubbleEl && shownText) streamBubbleEl.innerHTML = fmt(shownText);
-            resolve();
-            return;
-          }
+          } else if (streamDone || stopped) { if (streamBubbleEl && shownText) streamBubbleEl.innerHTML = fmt(shownText); resolve(); return; }
           requestAnimationFrame(step);
         };
         requestAnimationFrame(step);
       });
-
       try {
         while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buf += decoder.decode(value, { stream: true });
-          const lines = buf.split('\n');
-          buf = lines.pop();
+          const { done, value } = await reader.read(); if (done) break;
+          buf += decoder.decode(value, { stream: true }); const lines = buf.split('\n'); buf = lines.pop();
           for (const line of lines) {
-            if (!line.startsWith('data: ')) continue;
-            const payload = line.slice(6).trim();
-            if (payload === '[DONE]') continue;
-            try {
-              const delta = JSON.parse(payload).choices?.[0]?.delta?.content || '';
-              if (delta) targetText += delta;
-            } catch {}
+            if (!line.startsWith('data: ')) continue; const payload = line.slice(6).trim(); if (payload === '[DONE]') continue;
+            try { const delta = JSON.parse(payload).choices?.[0]?.delta?.content || ''; if (delta) targetText += delta; } catch {}
           }
         }
-      } catch (e) {
-        if (e.name === 'AbortError') stopped = true;
-        else throw e;
-      } finally {
-        streamDone = true;
-        abortCtrl = null;
-      }
-
+      } catch (e) { if (e.name === 'AbortError') stopped = true; else throw e; } finally { streamDone = true; abortCtrl = null; }
       await paceLoop;
       return stopped ? (shownText || targetText || '…') : (targetText || '…');
     }
 
-    function onActionBtn() {
-      if (busy && abortCtrl) { abortCtrl.abort(); return; }
-      send();
-    }
-
+    function onActionBtn() { if (busy && abortCtrl) { abortCtrl.abort(); return; } send(); }
     async function send() {
-      const text = inp.value.trim();
-      if (!text || busy) return;
+      const text = inp.value.trim(); if (!text || busy) return;
       setBusyState(true); userScrolledUp = false;
-
-      const hist = activeHist();
-      hist.push({ role: 'user', content: text });
-      inp.value = ''; inp.style.height = 'auto';
-      saveAll(); renderChat(true);
-
-      try {
-        const reply = await streamReply(hist);
-        hist.push({ role: 'assistant', variants: [reply], current: 0 });
-        saveAll(); renderChat(false);
-      } catch (e) {
-        alert('Ошибка: ' + e.message); renderChat(false);
-      }
+      const hist = activeHist(); hist.push({ role: 'user', content: text }); inp.value = ''; inp.style.height = 'auto'; saveAll(); renderChat(true);
+      try { const reply = await streamReply(hist); hist.push({ role: 'assistant', variants: [reply], current: 0 }); saveAll(); renderChat(false); }
+      catch (e) { alert('Ошибка: ' + e.message); renderChat(false); }
       setBusyState(false);
     }
-
     async function swipe(idx, dir) {
-      if (busy) return;
-      const hist = activeHist(), m = hist[idx];
+      if (busy) return; const hist = activeHist(), m = hist[idx];
       if (dir === -1 && m.current > 0) { m.current--; saveAll(); renderChat(); return; }
       if (dir === 1 && m.current < m.variants.length - 1) { m.current++; saveAll(); renderChat(); return; }
       if (dir === 1) {
-        setBusyState(true); userScrolledUp = false;
-        const slice = hist.slice(0, idx);
-        renderChat(true);
-        try {
-          const reply = await streamReply(slice);
-          m.variants.push(reply); m.current = m.variants.length - 1;
-          saveAll(); renderChat(false);
-        } catch (e) { alert('Ошибка: ' + e.message); renderChat(false); }
+        setBusyState(true); userScrolledUp = false; const slice = hist.slice(0, idx); renderChat(true);
+        try { const reply = await streamReply(slice); m.variants.push(reply); m.current = m.variants.length - 1; saveAll(); renderChat(false); }
+        catch (e) { alert('Ошибка: ' + e.message); renderChat(false); }
         setBusyState(false);
       }
     }
-
-    function regenLast() {
-      const hist = activeHist(), i = hist.length - 1;
-      if (i >= 0 && hist[i].role === 'assistant') swipe(i, 1);
-    }
-
-    function openEdit(i) {
-      editMsgIdx = i;
-      const m = activeHist()[i];
-      document.getElementById('editInp').value = m.role === 'assistant' ? m.variants[m.current] : m.content;
-      document.getElementById('editModal').classList.add('open');
-    }
-    function saveEdit() {
-      const m = activeHist()[editMsgIdx], v = document.getElementById('editInp').value;
-      if (m.role === 'assistant') m.variants[m.current] = v; else m.content = v;
-      saveAll(); renderChat(); closeModals();
-    }
+    function regenLast() { const hist = activeHist(), i = hist.length - 1; if (i >= 0 && hist[i].role === 'assistant') swipe(i, 1); }
+    function openEdit(i) { editMsgIdx = i; const m = activeHist()[i]; document.getElementById('editInp').value = m.role === 'assistant' ? m.variants[m.current] : m.content; document.getElementById('editModal').classList.add('open'); }
+    function saveEdit() { const m = activeHist()[editMsgIdx], v = document.getElementById('editInp').value; if (m.role === 'assistant') m.variants[m.current] = v; else m.content = v; saveAll(); renderChat(); closeModals(); }
     function delMsg(i) { activeHist().splice(i, 1); saveAll(); renderChat(); }
-    function clearChat() {
-      if (!confirm('Очистить диалог?')) return;
-      const c = activeChar(), greet = applyMacros(c.greeting, c);
-      chats[activeCharId] = greet ? [{ role: 'assistant', variants: [greet], current: 0 }] : [];
-      saveAll(); renderChat();
-    }
-
+    function clearChat() { if (!confirm('Очистить диалог?')) return; const c = activeChar(), greet = applyMacros(c.greeting, c); chats[activeCharId] = greet ? [{ role: 'assistant', variants: [greet], current: 0 }] : []; saveAll(); renderChat(); }
     function openCharModal(id = null) {
-      editCharId = id;
-      const c = id ? chars.find(x => x.id === id) : null;
-      const sel = document.getElementById('cPersonaSelect');
-      sel.innerHTML = `<option value="">Глобальная персона</option>` + personas.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-      sel.value = c?.personaId || '';
+      editCharId = id; const c = id ? chars.find(x => x.id === id) : null;
+      const sel = document.getElementById('cPersonaSelect'); sel.innerHTML = `<option value="">Глобальная персона</option>` + personas.map(p => `<option value="${p.id}">${p.name}</option>`).join(''); sel.value = c?.personaId || '';
       document.getElementById('charTitle').textContent = c ? 'Настроить персонажа' : 'Новый персонаж';
-      document.getElementById('cName').value = c?.name || '';
-      document.getElementById('cDesc').value = c?.desc || '';
-      document.getElementById('cAvatar').value = c?.avatar || '';
-      document.getElementById('cGreeting').value = c?.greeting || '';
-      document.getElementById('cPrompt').value = c?.prompt || 'Ты — живой персонаж {{char}}. Действия пиши в *звёздочках*.';
-      document.getElementById('cMemory').value = c?.memory || '';
-      document.getElementById('delCharBtn').style.display = c && chars.length > 1 ? 'inline-flex' : 'none';
-      document.getElementById('charModal').classList.add('open');
+      document.getElementById('cName').value = c?.name || ''; document.getElementById('cDesc').value = c?.desc || ''; document.getElementById('cAvatar').value = c?.avatar || '';
+      document.getElementById('cGreeting').value = c?.greeting || ''; document.getElementById('cPrompt').value = c?.prompt || 'Ты — живой персонаж {{char}}. Действия пиши в *звёздочках*.'; document.getElementById('cMemory').value = c?.memory || '';
+      document.getElementById('delCharBtn').style.display = c && chars.length > 1 ? 'inline-flex' : 'none'; document.getElementById('charModal').classList.add('open');
     }
-    function loadAvatarFile(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => { document.getElementById('cAvatar').value = r.result; }; r.readAsDataURL(f);
-    }
+    function loadAvatarFile(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { document.getElementById('cAvatar').value = r.result; }; r.readAsDataURL(f); }
     function saveChar() {
       const name = document.getElementById('cName').value.trim(); if (!name) return alert('Укажи имя');
-      const data = {
-        name, desc: document.getElementById('cDesc').value.trim(), personaId: document.getElementById('cPersonaSelect').value,
-        avatar: document.getElementById('cAvatar').value.trim(), greeting: document.getElementById('cGreeting').value.trim(),
-        prompt: document.getElementById('cPrompt').value.trim(), memory: document.getElementById('cMemory').value.trim()
-      };
-      if (editCharId) Object.assign(chars.find(x => x.id === editCharId), data);
-      else { const id = 'char-' + Date.now(); chars.push({ id, ...data }); activeCharId = id; }
+      const data = { name, desc: document.getElementById('cDesc').value.trim(), personaId: document.getElementById('cPersonaSelect').value, avatar: document.getElementById('cAvatar').value.trim(), greeting: document.getElementById('cGreeting').value.trim(), prompt: document.getElementById('cPrompt').value.trim(), memory: document.getElementById('cMemory').value.trim() };
+      if (editCharId) Object.assign(chars.find(x => x.id === editCharId), data); else { const id = 'char-' + Date.now(); chars.push({ id, ...data }); activeCharId = id; }
       saveAll(); renderSidebar(); renderChat(); closeModals();
     }
-    function deleteChar() {
-      if (!editCharId || chars.length <= 1 || !confirm('Удалить персонажа?')) return;
-      chars = chars.filter(c => c.id !== editCharId); delete chats[editCharId];
-      if (activeCharId === editCharId) activeCharId = chars[0].id;
-      saveAll(); renderSidebar(); renderChat(); closeModals();
-    }
-
+    function deleteChar() { if (!editCharId || chars.length <= 1 || !confirm('Удалить персонажа?')) return; chars = chars.filter(c => c.id !== editCharId); delete chats[editCharId]; if (activeCharId === editCharId) activeCharId = chars[0].id; saveAll(); renderSidebar(); renderChat(); closeModals(); }
     function openPersonasModal() { draftPersonaId = activePersonaId; renderPersonasList(); fillPersonaDraft(); document.getElementById('personasModal').classList.add('open'); }
     function renderPersonasList() {
       const box = document.getElementById('personaList'); box.innerHTML = '';
       personas.forEach(p => {
-        const el = document.createElement('div');
-        el.className = 'persona-item' + (p.id === activePersonaId ? ' active' : '');
+        const el = document.createElement('div'); el.className = 'persona-item' + (p.id === activePersonaId ? ' active' : '');
         el.innerHTML = `<div><strong>${p.name}</strong><div style="font-size:12px;color:var(--muted)">${p.desc || 'Без описания'}</div></div><span style="font-size:12px;color:var(--accent)">${p.id === activePersonaId ? 'Активна' : 'Выбрать'}</span>`;
-        el.onclick = () => { activePersonaId = p.id; draftPersonaId = p.id; saveAll(); renderPersonasList(); fillPersonaDraft(); renderSidebar(); renderChat(); };
-        box.appendChild(el);
+        el.onclick = () => { activePersonaId = p.id; draftPersonaId = p.id; saveAll(); renderPersonasList(); fillPersonaDraft(); renderSidebar(); renderChat(); }; box.appendChild(el);
       });
     }
-    function fillPersonaDraft() {
-      const p = personas.find(x => x.id === draftPersonaId) || personas[0];
-      document.getElementById('pName').value = p?.name || ''; document.getElementById('pDesc').value = p?.desc || '';
-    }
+    function fillPersonaDraft() { const p = personas.find(x => x.id === draftPersonaId) || personas[0]; document.getElementById('pName').value = p?.name || ''; document.getElementById('pDesc').value = p?.desc || ''; }
     function newPersonaDraft() { draftPersonaId = null; document.getElementById('pName').value = ''; document.getElementById('pDesc').value = ''; }
     function savePersonaDraft() {
-      const name = document.getElementById('pName').value.trim(); if (!name) return alert('Укажи имя персоны');
-      const desc = document.getElementById('pDesc').value.trim();
-      if (draftPersonaId) { const p = personas.find(x => x.id === draftPersonaId); if (p) { p.name = name; p.desc = desc; } }
-      else { const id = 'p-' + Date.now(); personas.push({ id, name, desc }); activePersonaId = id; }
+      const name = document.getElementById('pName').value.trim(); if (!name) return alert('Укажи имя персоны'); const desc = document.getElementById('pDesc').value.trim();
+      if (draftPersonaId) { const p = personas.find(x => x.id === draftPersonaId); if (p) { p.name = name; p.desc = desc; } } else { const id = 'p-' + Date.now(); personas.push({ id, name, desc }); activePersonaId = id; }
       saveAll(); renderPersonasList(); renderSidebar(); renderChat(); closeModals();
     }
-
     function openSettings() {
       const sw = document.getElementById('swatches'); sw.innerHTML = '';
-      ACCENTS.forEach(a => {
-        const b = document.createElement('button'); b.type = 'button';
-        b.className = 'swatch' + (a.hex === accentHex ? ' active' : '');
-        b.style.background = a.hex; b.title = a.name;
-        b.onclick = () => { accentHex = a.hex; applyPrefs(); openSettings(); };
-        sw.appendChild(b);
-      });
-      document.getElementById('styleRulesInp').value = styleRules;
-      document.getElementById('bannedInp').value = bannedWords;
-      document.getElementById('modelInp').value = model;
-      document.getElementById('tempInp').value = temp;
-      document.getElementById('compactChk').checked = !!uiPrefs.compact;
-      document.getElementById('hideUserAvChk').checked = !!uiPrefs.hideUserAv;
-      document.getElementById('quietToolsChk').checked = !!uiPrefs.quietTools;
+      ACCENTS.forEach(a => { const b = document.createElement('button'); b.type = 'button'; b.className = 'swatch' + (a.hex === accentHex ? ' active' : ''); b.style.background = a.hex; b.title = a.name; b.onclick = () => { accentHex = a.hex; applyPrefs(); openSettings(); }; sw.appendChild(b); });
+      document.getElementById('styleRulesInp').value = styleRules; document.getElementById('bannedInp').value = bannedWords; document.getElementById('modelInp').value = model; document.getElementById('tempInp').value = temp;
+      document.getElementById('compactChk').checked = !!uiPrefs.compact; document.getElementById('hideUserAvChk').checked = !!uiPrefs.hideUserAv; document.getElementById('quietToolsChk').checked = !!uiPrefs.quietTools;
       document.getElementById('settingsModal').classList.add('open');
     }
     function saveSettings() {
-      styleRules = document.getElementById('styleRulesInp').value.trim();
-      bannedWords = document.getElementById('bannedInp').value.trim();
-      model = document.getElementById('modelInp').value.trim() || DEFAULT_MODEL;
+      styleRules = document.getElementById('styleRulesInp').value.trim(); bannedWords = document.getElementById('bannedInp').value.trim(); model = document.getElementById('modelInp').value.trim() || DEFAULT_MODEL;
       temp = Math.min(1.3, Math.max(0.1, parseFloat(document.getElementById('tempInp').value) || 0.85));
       uiPrefs = { compact: document.getElementById('compactChk').checked, hideUserAv: document.getElementById('hideUserAvChk').checked, quietTools: document.getElementById('quietToolsChk').checked };
       applyPrefs(); saveAll(); renderChat(); closeModals();
     }
-
-    function exportData() {
-      const blob = new Blob([JSON.stringify({ app: 'rirai', personas, activePersonaId, chars, chats, styleRules, bannedWords, uiPrefs, model, temp, accentHex }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'rirai-backup.json'; a.click();
-    }
-    function importData(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const d = JSON.parse(r.result);
-          if (d.personas) personas = d.personas;
-          if (d.activePersonaId) activePersonaId = d.activePersonaId;
-          if (d.chars) chars = d.chars;
-          if (d.chats) chats = d.chats;
-          if (typeof d.styleRules === 'string') styleRules = d.styleRules;
-          if (typeof d.bannedWords === 'string') bannedWords = d.bannedWords;
-          if (d.uiPrefs) uiPrefs = d.uiPrefs;
-          if (d.model) model = d.model;
-          if (d.temp) temp = d.temp;
-          if (d.accentHex) accentHex = d.accentHex;
-          activeCharId = chars[0].id; applyPrefs(); saveAll(); renderSidebar(); renderChat();
-        } catch { alert('Битый JSON'); }
-      };
-      r.readAsText(f);
-    }
-
-    function toggleSidebar(force) {
-      const sb = document.getElementById('sidebar'), bd = document.getElementById('backdrop');
-      const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
-      sb.classList.toggle('open', open); bd.classList.toggle('open', open);
-    }
+    function exportData() { const blob = new Blob([JSON.stringify({ app: 'rirai', personas, activePersonaId, chars, chats, styleRules, bannedWords, uiPrefs, model, temp, accentHex }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'rirai-backup.json'; a.click(); }
+    function importData(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (d.personas) personas = d.personas; if (d.activePersonaId) activePersonaId = d.activePersonaId; if (d.chars) chars = d.chars; if (d.chats) chats = d.chats; if (typeof d.styleRules === 'string') styleRules = d.styleRules; if (typeof d.bannedWords === 'string') bannedWords = d.bannedWords; if (d.uiPrefs) uiPrefs = d.uiPrefs; if (d.model) model = d.model; if (d.temp) temp = d.temp; if (d.accentHex) accentHex = d.accentHex; activeCharId = chars[0].id; applyPrefs(); saveAll(); renderSidebar(); renderChat(); } catch { alert('Битый JSON'); } }; r.readAsText(f); }
+    function toggleSidebar(force) { const sb = document.getElementById('sidebar'), bd = document.getElementById('backdrop'), open = typeof force === 'boolean' ? force : !sb.classList.contains('open'); sb.classList.toggle('open', open); bd.classList.toggle('open', open); }
     function closeModals() { document.querySelectorAll('.overlay').forEach(el => el.classList.remove('open')); }
 
-    chatEl.addEventListener('scroll', () => {
-      userScrolledUp = chatEl.scrollHeight - chatEl.scrollTop - chatEl.clientHeight > 80;
-    });
+    chatEl.addEventListener('scroll', () => { userScrolledUp = chatEl.scrollHeight - chatEl.scrollTop - chatEl.clientHeight > 80; });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
     inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 150) + 'px'; });
 
