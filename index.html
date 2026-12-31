@@ -5,116 +5,137 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>rirai</title>
   <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#050506">
+  <meta name="theme-color" content="#040405">
   <style>
     :root {
-      --bg: #050506;
-      --glass: rgba(255, 255, 255, 0.055);
-      --glass-border: rgba(255, 255, 255, 0.14);
-      --glass-highlight: rgba(255, 255, 255, 0.28);
-      --ink: #f5f5f7;
-      --muted: #9a9ea8;
+      --bg: #040405;
+      --glass: rgba(255, 255, 255, 0.05);
+      --glass-elev: rgba(255, 255, 255, 0.09);
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --rim: rgba(255, 255, 255, 0.32);
+      --ink: #f6f7f9;
+      --muted: #8e94a0;
       --accent: #3b82f6;
       --accent-soft: rgba(59, 130, 246, 0.18);
-      --accent-glow: rgba(59, 130, 246, 0.35);
-      --bubble-pad: 12px 16px;
-      --bubble-radius: 20px;
+      --accent-glow: rgba(59, 130, 246, 0.34);
+      --spring: cubic-bezier(0.2, 1.18, 0.3, 1);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; }
 
-    body::before {
-      content: "";
-      position: fixed;
-      inset: -25%;
+    /* Ambient iOS 27 aura */
+    .aura {
+      position: fixed; inset: -30%; pointer-events: none; z-index: 0;
       background:
-        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.07), transparent 42%),
-        radial-gradient(circle at 82% 88%, var(--accent-soft), transparent 48%);
-      pointer-events: none;
-      z-index: 0;
+        radial-gradient(ellipse 46% 36% at 16% 10%, rgba(255, 255, 255, 0.075), transparent 70%),
+        radial-gradient(ellipse 52% 42% at 86% 88%, var(--accent-soft), transparent 72%),
+        radial-gradient(circle at 55% 45%, rgba(255, 255, 255, 0.025), transparent 60%);
+      filter: blur(18px);
     }
 
     .app { position: relative; z-index: 1; display: flex; height: 100dvh; width: 100%; }
 
-    .glass {
-      background: var(--glass);
-      backdrop-filter: blur(22px) saturate(150%);
-      -webkit-backdrop-filter: blur(22px) saturate(150%);
+    .lg {
+      position: relative;
+      background: linear-gradient(165deg, rgba(255,255,255,0.085), rgba(255,255,255,0.025));
+      backdrop-filter: blur(28px) saturate(165%);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
       border: 1px solid var(--glass-border);
-      box-shadow: inset 0 1px 0 var(--glass-highlight), 0 14px 40px rgba(0, 0, 0, 0.55);
+      box-shadow:
+        inset 0 1px 0 var(--rim),
+        inset 0 -1px 0 rgba(255,255,255,0.05),
+        0 18px 46px rgba(0, 0, 0, 0.62);
+    }
+    .lg::after {
+      content: "";
+      position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      background: linear-gradient(125deg, rgba(255,255,255,0.14) 0%, transparent 38%, transparent 100%);
+      opacity: 0.55;
     }
 
-    svg.ico { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; display: block; }
+    svg.ico { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
 
     /* Sidebar */
     #sidebar {
-      width: 296px; margin: 12px 0 12px 12px; border-radius: 26px;
+      width: 300px; margin: 14px 0 14px 14px; border-radius: 30px;
       display: flex; flex-direction: column; flex-shrink: 0; z-index: 30;
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.36s var(--spring);
     }
-    .sb-top { padding: 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .sb-top { padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .brand { display: flex; align-items: center; gap: 11px; }
     .brand-mark {
-      width: 34px; height: 34px; border-radius: 12px;
-      background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03));
-      border: 1px solid var(--glass-highlight); display: grid; place-items: center;
-      color: var(--accent); box-shadow: 0 0 20px var(--accent-glow);
+      width: 36px; height: 36px; border-radius: 14px;
+      background: linear-gradient(150deg, rgba(255,255,255,0.2), rgba(255,255,255,0.03));
+      border: 1px solid var(--rim); display: grid; place-items: center;
+      color: var(--accent); box-shadow: 0 0 24px var(--accent-glow);
     }
-    .brand-name { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
+    .brand-name { font-size: 16px; font-weight: 650; letter-spacing: -0.025em; }
     .brand-tag { font-size: 11px; color: var(--muted); }
 
     #char-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
     .char-card {
-      display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 18px;
-      cursor: pointer; border: 1px solid transparent; transition: 0.18s ease;
+      display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 20px;
+      cursor: pointer; border: 1px solid transparent; transition: 0.22s var(--ease);
     }
-    .char-card:hover { background: rgba(255,255,255,0.05); }
+    .char-card:hover { background: rgba(255,255,255,0.055); }
     .char-card.active {
-      background: linear-gradient(135deg, rgba(255,255,255,0.11), var(--accent-soft));
-      border-color: rgba(255,255,255,0.22); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+      background: linear-gradient(135deg, rgba(255,255,255,0.12), var(--accent-soft));
+      border-color: rgba(255,255,255,0.22);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
     }
     .avatar {
-      width: 40px; height: 40px; border-radius: 14px; background: rgba(255,255,255,0.08);
+      width: 40px; height: 40px; border-radius: 15px; background: rgba(255,255,255,0.08);
       border: 1px solid rgba(255,255,255,0.18); color: var(--ink); font-weight: 600; font-size: 15px;
       display: grid; place-items: center; flex-shrink: 0; object-fit: cover;
     }
     .char-meta { min-width: 0; }
-    .char-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .char-name { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .char-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-    .sb-foot { padding: 10px; border-top: 1px solid rgba(255,255,255,0.08); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sb-foot { padding: 10px; border-top: 1px solid rgba(255,255,255,0.07); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    /* Main */
+    /* Stage */
     #stage { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
-    header.top-glass {
-      margin: 12px 12px 0; padding: 10px 14px; border-radius: 24px;
+    header.top-lg {
+      margin: 14px 14px 0; padding: 10px 14px; border-radius: 28px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .hdr-l { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .hdr-title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hdr-title { font-size: 15px; font-weight: 650; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hdr-model { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hdr-r { display: flex; gap: 6px; }
 
-    .g-btn {
-      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: var(--ink);
-      border-radius: 14px; padding: 8px 11px; font-size: 13px; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.16s ease;
+    .btn {
+      position: relative; z-index: 1;
+      background: rgba(255,255,255,0.065); border: 1px solid rgba(255,255,255,0.14); color: var(--ink);
+      border-radius: 16px; padding: 8px 12px; font-size: 13px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.18s var(--spring), background 0.18s var(--ease);
     }
-    .g-btn:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.28); }
-    .g-btn.accent { background: var(--accent); border-color: rgba(255,255,255,0.32); color: #fff; font-weight: 600; box-shadow: 0 6px 22px var(--accent-glow); }
-    .g-btn.danger { color: #fda4af; border-color: rgba(244,63,94,0.35); background: rgba(244,63,94,0.1); }
-    .g-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .icon-only { width: 36px; height: 36px; padding: 0; }
+    .btn:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.28); }
+    .btn:active { transform: scale(0.95); }
+    .btn.accent {
+      background: linear-gradient(160deg, rgba(255,255,255,0.24), transparent), var(--accent);
+      border-color: rgba(255,255,255,0.34); color: #fff; font-weight: 600;
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+    .btn.danger { color: #fda4af; border-color: rgba(244,63,94,0.35); background: rgba(244,63,94,0.11); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .icon-only { width: 38px; height: 38px; padding: 0; }
 
     /* Chat */
-    #chat { flex: 1; overflow-y: auto; padding: 20px 18px 132px; display: flex; flex-direction: column; gap: 18px; }
-    .msg-row { display: flex; gap: 10px; max-width: 760px; width: 100%; animation: rowIn 0.24s ease-out; }
+    #chat { flex: 1; overflow-y: auto; padding: 22px 20px 140px; display: flex; flex-direction: column; gap: 18px; scroll-behavior: smooth; }
+    .msg-row { display: flex; gap: 10px; max-width: 740px; width: 100%; animation: msgSpring 0.34s var(--spring); }
     .msg-row.user { align-self: flex-end; flex-direction: row-reverse; }
     .msg-row.assistant { align-self: flex-start; }
-    .msg-row .avatar { width: 32px; height: 32px; border-radius: 11px; font-size: 12px; margin-top: 2px; }
+    .msg-row .avatar { width: 32px; height: 32px; border-radius: 12px; font-size: 12px; margin-top: 2px; }
     body.hide-user-avatar .msg-row.user .avatar { display: none; }
 
-    @keyframes rowIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes msgSpring {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
     .msg-col { display: flex; flex-direction: column; min-width: 0; max-width: calc(100% - 42px); }
     body.hide-user-avatar .msg-row.user .msg-col { max-width: 100%; }
@@ -122,87 +143,97 @@
     .msg-row.assistant .msg-col { align-items: flex-start; }
 
     .bubble {
-      padding: var(--bubble-pad); border-radius: var(--bubble-radius);
-      font-size: 15px; line-height: 1.58; white-space: pre-wrap; word-wrap: break-word;
+      padding: 12px 16px; border-radius: 22px;
+      font-size: 15px; line-height: 1.6; letter-spacing: -0.008em;
+      white-space: pre-wrap; word-wrap: break-word;
     }
     .msg-row.assistant .bubble {
-      background: rgba(255,255,255,0.06); backdrop-filter: blur(16px);
-      border: 1px solid rgba(255,255,255,0.13); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
-      border-bottom-left-radius: 6px;
+      background: linear-gradient(165deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22); border-bottom-left-radius: 7px;
     }
     .msg-row.user .bubble {
-      background: linear-gradient(155deg, rgba(255,255,255,0.22), rgba(255,255,255,0.06)), var(--accent);
-      border: 1px solid rgba(255,255,255,0.28); color: #fff; border-bottom-right-radius: 6px;
-      box-shadow: 0 10px 28px var(--accent-glow);
+      background: linear-gradient(160deg, rgba(255,255,255,0.26), rgba(255,255,255,0.05)), var(--accent);
+      border: 1px solid rgba(255,255,255,0.34); color: #fff; border-bottom-right-radius: 7px;
+      box-shadow: 0 12px 30px var(--accent-glow);
     }
-    .bubble em.act { color: var(--accent); filter: brightness(1.35); font-style: italic; }
+    .bubble em.act { color: var(--accent); filter: brightness(1.38); font-style: italic; }
 
     body.compact-chat #chat { gap: 10px; }
-    body.compact-chat .bubble { padding: 8px 13px; font-size: 14px; line-height: 1.45; }
+    body.compact-chat .bubble { padding: 8px 13px; font-size: 14px; line-height: 1.46; }
 
     .stream-caret {
       display: inline-block; width: 2px; height: 1.05em; margin-left: 3px;
       vertical-align: -0.12em; background: var(--accent); border-radius: 2px;
-      animation: caretBlink 0.85s ease-in-out infinite;
+      animation: caretPulse 0.9s ease-in-out infinite;
     }
-    @keyframes caretBlink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0.15; } }
+    @keyframes caretPulse { 0%,49% { opacity: 1; } 50%,100% { opacity: 0.15; } }
 
     .msg-tools { display: flex; align-items: center; gap: 4px; margin-top: 6px; opacity: 0.72; }
-    body.quiet-tools .msg-row:not(:last-child) .msg-tools { opacity: 0; transition: opacity 0.15s; }
+    body.quiet-tools .msg-row:not(:last-child) .msg-tools { opacity: 0; transition: opacity 0.16s; }
     body.quiet-tools .msg-row:hover .msg-tools { opacity: 1; }
     .t-btn { background: transparent; border: none; color: var(--muted); padding: 4px 7px; border-radius: 10px; font-size: 12px; cursor: pointer; }
-    .t-btn:hover { background: rgba(255,255,255,0.08); color: var(--ink); }
+    .t-btn:hover { background: rgba(255,255,255,0.09); color: var(--ink); }
 
     .dots { display: inline-flex; gap: 5px; padding: 3px 2px; }
-    .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: bob 1.1s infinite; }
+    .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: wave 1.15s infinite; }
     .dots i:nth-child(2) { animation-delay: 0.18s; }
     .dots i:nth-child(3) { animation-delay: 0.36s; }
-    @keyframes bob { 0%,80%,100% { transform: translateY(0); opacity: 0.35; } 40% { transform: translateY(-3px); opacity: 1; } }
+    @keyframes wave { 0%,80%,100% { transform: translateY(0); opacity: 0.35; } 40% { transform: translateY(-3px); opacity: 1; } }
 
-    /* Floating Dock */
-    .floating-wrap {
-      position: fixed; left: 308px; right: 12px; bottom: 14px;
-      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    /* Floating iOS 27 Dock */
+    .dock {
+      position: fixed; left: 314px; right: 14px; bottom: 16px;
+      display: flex; flex-direction: column; align-items: center; gap: 9px;
       pointer-events: none; z-index: 20;
     }
-    .composer-pill {
-      pointer-events: auto; width: 100%; max-width: 760px; border-radius: 26px;
-      padding: 8px 8px 8px 16px; display: flex; align-items: flex-end; gap: 8px;
+    .composer {
+      pointer-events: auto; width: 100%; max-width: 740px; border-radius: 30px;
+      padding: 8px 8px 8px 18px; display: flex; align-items: flex-end; gap: 8px;
     }
-    #inp { flex: 1; background: transparent; border: none; color: var(--ink); font-size: 15px; line-height: 1.45; resize: none; max-height: 150px; padding: 7px 0; outline: none; }
+    #inp {
+      position: relative; z-index: 1; flex: 1; background: transparent; border: none;
+      color: var(--ink); font-size: 15px; line-height: 1.45; resize: none;
+      max-height: 150px; padding: 8px 0; outline: none;
+    }
     #inp::placeholder { color: var(--muted); }
-    .send-pill {
-      width: 40px; height: 40px; border-radius: 16px; background: var(--accent);
-      border: 1px solid rgba(255,255,255,0.3); color: #fff; cursor: pointer;
-      display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 6px 20px var(--accent-glow);
+    .send-btn {
+      position: relative; z-index: 1; width: 42px; height: 42px; border-radius: 18px;
+      background: linear-gradient(160deg, rgba(255,255,255,0.24), transparent), var(--accent);
+      border: 1px solid rgba(255,255,255,0.34); color: #fff; cursor: pointer;
+      display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 8px 24px var(--accent-glow);
+      transition: transform 0.18s var(--spring);
     }
-    .send-pill:disabled { opacity: 0.45; }
+    .send-btn:active { transform: scale(0.92); }
+    .send-btn.stop { background: rgba(244,63,94,0.22); border-color: rgba(244,63,94,0.55); color: #fecdd3; box-shadow: none; }
 
     .floating-bar { pointer-events: auto; border-radius: 999px; padding: 5px 10px; display: flex; align-items: center; gap: 4px; }
     .bar-item {
-      background: transparent; border: none; color: var(--muted); padding: 6px 12px;
-      border-radius: 999px; font-size: 12px; font-weight: 500; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px; transition: 0.16s ease;
+      position: relative; z-index: 1; background: transparent; border: none; color: var(--muted);
+      padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 500; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: 0.18s var(--ease);
     }
     .bar-item svg.ico { width: 15px; height: 15px; color: var(--accent); }
-    .bar-item:hover, .bar-item.active { color: var(--ink); background: rgba(255,255,255,0.09); }
+    .bar-item:hover, .bar-item.active { color: var(--ink); background: rgba(255,255,255,0.1); }
 
     /* Modals */
-    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(8px); justify-content: center; align-items: center; padding: 16px; z-index: 60; }
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(12px); justify-content: center; align-items: center; padding: 16px; z-index: 60; }
     .overlay.open { display: flex; }
-    .modal { width: 100%; max-width: 540px; max-height: 88dvh; overflow-y: auto; border-radius: 26px; padding: 20px; display: flex; flex-direction: column; gap: 11px; }
-    .modal h3 { font-size: 16px; font-weight: 600; }
+    .modal { width: 100%; max-width: 540px; max-height: 88dvh; overflow-y: auto; border-radius: 30px; padding: 22px; display: flex; flex-direction: column; gap: 11px; animation: modalPop 0.32s var(--spring); }
+    @keyframes modalPop { from { opacity: 0; transform: scale(0.95) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    .modal h3, .modal label, .modal .modal-foot, .modal .persona-list, .modal .swatches, .modal .check-row { position: relative; z-index: 1; }
+    .modal h3 { font-size: 16px; font-weight: 650; }
     .modal label { font-size: 12px; color: var(--muted); }
     .modal input, .modal textarea, .modal select {
-      width: 100%; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.14);
-      color: var(--ink); border-radius: 14px; padding: 10px 12px; font-size: 14px; outline: none;
+      position: relative; z-index: 1; width: 100%; background: rgba(0,0,0,0.36); border: 1px solid rgba(255,255,255,0.14);
+      color: var(--ink); border-radius: 16px; padding: 10px 12px; font-size: 14px; outline: none;
     }
     .modal input:focus, .modal textarea:focus, .modal select:focus { border-color: var(--accent); }
 
     .persona-list { display: flex; flex-direction: column; gap: 6px; }
     .persona-item {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,0.04);
+      padding: 10px 12px; border-radius: 16px; background: rgba(255,255,255,0.04);
       border: 1px solid rgba(255,255,255,0.1); cursor: pointer;
     }
     .persona-item.active { border-color: var(--accent); background: var(--accent-soft); }
@@ -210,29 +241,30 @@
     .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink); cursor: pointer; }
     .check-row input { width: auto; }
 
-    .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
-    .swatch { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
-    .swatch.active { border-color: #fff; transform: scale(1.1); }
+    .swatches { display: flex; gap: 9px; flex-wrap: wrap; }
+    .swatch { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: transform 0.18s var(--spring); }
+    .swatch.active { border-color: #fff; transform: scale(1.12); }
     .modal-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; }
 
     #backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 25; }
     #menu-btn { display: none; }
 
     @media (max-width: 860px) {
-      #sidebar { position: fixed; inset: 12px auto 12px 12px; margin: 0; transform: translateX(calc(-100% - 24px)); }
+      #sidebar { position: fixed; inset: 12px auto 12px 12px; margin: 0; transform: translateX(calc(-100% - 28px)); }
       #sidebar.open { transform: translateX(0); }
       #backdrop.open { display: block; }
       #menu-btn { display: inline-flex; }
-      .floating-wrap { left: 12px; right: 12px; bottom: 10px; }
+      .dock { left: 12px; right: 12px; bottom: 12px; }
       .msg-row { max-width: 100%; }
     }
   </style>
 </head>
 <body>
+  <div class="aura" aria-hidden="true"></div>
   <div id="backdrop" onclick="toggleSidebar(false)"></div>
 
   <div class="app">
-    <aside id="sidebar" class="glass">
+    <aside id="sidebar" class="lg">
       <div class="sb-top">
         <div class="brand">
           <div class="brand-mark" aria-hidden="true">
@@ -240,23 +272,23 @@
           </div>
           <div>
             <div class="brand-name">rirai</div>
-            <div class="brand-tag" id="sb-persona-tag">Liquid AI</div>
+            <div class="brand-tag" id="sb-persona-tag">iOS 27 Glass</div>
           </div>
         </div>
-        <button class="g-btn accent" onclick="openCharModal()">+ Новый</button>
+        <button class="btn accent" onclick="openCharModal()">+ Новый</button>
       </div>
       <div id="char-list"></div>
       <div class="sb-foot">
-        <button class="g-btn" onclick="exportData()">Экспорт</button>
-        <button class="g-btn" onclick="document.getElementById('importFile').click()">Импорт</button>
+        <button class="btn" onclick="exportData()">Экспорт</button>
+        <button class="btn" onclick="document.getElementById('importFile').click()">Импорт</button>
         <input type="file" id="importFile" accept=".json" hidden onchange="importData(event)">
       </div>
     </aside>
 
     <main id="stage">
-      <header class="top-glass glass">
+      <header class="top-lg lg">
         <div class="hdr-l">
-          <button class="g-btn icon-only" id="menu-btn" onclick="toggleSidebar()" aria-label="Меню">
+          <button class="btn icon-only" id="menu-btn" onclick="toggleSidebar()" aria-label="Меню">
             <svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
           </button>
           <div>
@@ -265,13 +297,13 @@
           </div>
         </div>
         <div class="hdr-r">
-          <button class="g-btn icon-only" title="Персонаж" onclick="openCharModal(activeCharId)">
+          <button class="btn icon-only" title="Персонаж" onclick="openCharModal(activeCharId)">
             <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
           </button>
-          <button class="g-btn icon-only" title="Персонализация и API" onclick="openSettings()">
+          <button class="btn icon-only" title="Персонализация и API" onclick="openSettings()">
             <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
           </button>
-          <button class="g-btn icon-only danger" title="Очистить" onclick="clearChat()">
+          <button class="btn icon-only danger" title="Очистить" onclick="clearChat()">
             <svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
           </button>
         </div>
@@ -279,15 +311,15 @@
 
       <div id="chat"></div>
 
-      <div class="floating-wrap">
-        <div class="composer-pill glass">
+      <div class="dock">
+        <div class="composer lg">
           <textarea id="inp" rows="1" placeholder="Написать в rirai..."></textarea>
-          <button class="send-pill" id="sendBtn" onclick="send()" aria-label="Отправить">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <button class="send-btn" id="sendBtn" onclick="onActionBtn()" aria-label="Отправить">
+            <svg class="ico" id="sendIco" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </button>
         </div>
 
-        <nav class="floating-bar glass" aria-label="Быстрая панель">
+        <nav class="floating-bar lg" aria-label="Быстрая панель">
           <button class="bar-item active" onclick="toggleSidebar(true)">
             <svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16"/></svg>
             <span>Персонажи</span>
@@ -311,7 +343,7 @@
 
   <!-- Character Modal -->
   <div class="overlay" id="charModal">
-    <div class="modal glass">
+    <div class="modal lg">
       <h3 id="charTitle">Персонаж</h3>
       <label>Имя</label>
       <input id="cName" placeholder="Райдер">
@@ -320,102 +352,100 @@
       <label>Персона для этого чата</label>
       <select id="cPersonaSelect"></select>
       <label>Аватар (URL или файл)</label>
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex; gap:8px; position:relative; z-index:1;">
         <input id="cAvatar" placeholder="https://...">
-        <button class="g-btn" type="button" onclick="document.getElementById('avatarFile').click()">Файл</button>
+        <button class="btn" type="button" onclick="document.getElementById('avatarFile').click()">Файл</button>
         <input type="file" id="avatarFile" accept="image/*" hidden onchange="loadAvatarFile(event)">
       </div>
-      <label>Приветствие (поддерживает {{user}} и {{char}})</label>
+      <label>Приветствие ({{user}} и {{char}})</label>
       <textarea id="cGreeting" rows="2"></textarea>
       <label>Характер и правила (System Prompt)</label>
       <textarea id="cPrompt" rows="4"></textarea>
-      <label>Память мира / факты о сюжете</label>
+      <label>Память мира</label>
       <textarea id="cMemory" rows="3"></textarea>
       <div class="modal-foot">
-        <button class="g-btn danger" id="delCharBtn" onclick="deleteChar()">Удалить</button>
+        <button class="btn danger" id="delCharBtn" onclick="deleteChar()">Удалить</button>
         <div style="display:flex; gap:8px; margin-left:auto;">
-          <button class="g-btn" onclick="closeModals()">Отмена</button>
-          <button class="g-btn accent" onclick="saveChar()">Сохранить</button>
+          <button class="btn" onclick="closeModals()">Отмена</button>
+          <button class="btn accent" onclick="saveChar()">Сохранить</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Personas Manager Modal -->
+  <!-- Personas Modal -->
   <div class="overlay" id="personasModal">
-    <div class="modal glass">
+    <div class="modal lg">
       <h3>Профили персон</h3>
       <div class="persona-list" id="personaList"></div>
       <label>Имя персоны ({{user}})</label>
       <input id="pName" placeholder="Например: Игрок">
       <label>Описание / характер</label>
-      <textarea id="pDesc" rows="3" placeholder="Кто ты в диалоге, внешность, привычки"></textarea>
+      <textarea id="pDesc" rows="3"></textarea>
       <div class="modal-foot">
-        <button class="g-btn" onclick="newPersonaDraft()">+ Новый профиль</button>
+        <button class="btn" onclick="newPersonaDraft()">+ Новый профиль</button>
         <div style="display:flex; gap:8px;">
-          <button class="g-btn" onclick="closeModals()">Закрыть</button>
-          <button class="g-btn accent" onclick="savePersonaDraft()">Сохранить</button>
+          <button class="btn" onclick="closeModals()">Закрыть</button>
+          <button class="btn accent" onclick="savePersonaDraft()">Сохранить</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Settings & Personalization Modal -->
+  <!-- Settings Modal -->
   <div class="overlay" id="settingsModal">
-    <div class="modal glass">
+    <div class="modal lg">
       <h3>Персонализация и API</h3>
       <label>Акцентный цвет темы</label>
       <div class="swatches" id="swatches"></div>
-      <label>Общие правила стиля (анти-ИИ, тон)</label>
-      <textarea id="styleRulesInp" rows="3" placeholder="Например: без клише, отвечай живо, не упоминай правила"></textarea>
-      <label>Стоп-слова / запреты (через запятую)</label>
-      <input id="bannedInp" placeholder="ассистент, нейросеть, как ИИ">
+      <label>Общие правила стиля</label>
+      <textarea id="styleRulesInp" rows="3"></textarea>
+      <label>Стоп-слова (через запятую)</label>
+      <input id="bannedInp">
       <label>Модель OpenRouter</label>
       <input id="modelInp">
       <label>Температура (0.1–1.3)</label>
       <input id="tempInp" type="number" step="0.05" min="0.1" max="1.3">
       <label class="check-row"><input type="checkbox" id="compactChk"> Компактные сообщения</label>
       <label class="check-row"><input type="checkbox" id="hideUserAvChk"> Скрыть аватар пользователя</label>
-      <label class="check-row"><input type="checkbox" id="quietToolsChk"> Скрывать кнопки под старыми сообщениями до наведения</label>
+      <label class="check-row"><input type="checkbox" id="quietToolsChk"> Скрывать кнопки под старыми сообщениями</label>
       <div class="modal-foot" style="justify-content:flex-end;">
-        <button class="g-btn" onclick="closeModals()">Отмена</button>
-        <button class="g-btn accent" onclick="saveSettings()">Сохранить</button>
+        <button class="btn" onclick="closeModals()">Отмена</button>
+        <button class="btn accent" onclick="saveSettings()">Сохранить</button>
       </div>
     </div>
   </div>
 
   <!-- Edit Modal -->
   <div class="overlay" id="editModal">
-    <div class="modal glass">
+    <div class="modal lg">
       <h3>Редактировать</h3>
       <textarea id="editInp" rows="6"></textarea>
       <div class="modal-foot" style="justify-content:flex-end;">
-        <button class="g-btn" onclick="closeModals()">Отмена</button>
-        <button class="g-btn accent" onclick="saveEdit()">Сохранить</button>
+        <button class="btn" onclick="closeModals()">Отмена</button>
+        <button class="btn accent" onclick="saveEdit()">Сохранить</button>
       </div>
     </div>
   </div>
 
   <script>
     const ACCENTS = [
-      { name: 'Cobalt', hex: '#3b82f6', soft: 'rgba(59,130,246,0.18)', glow: 'rgba(59,130,246,0.35)' },
-      { name: 'Ice', hex: '#e5e7eb', soft: 'rgba(229,231,235,0.16)', glow: 'rgba(255,255,255,0.26)' },
-      { name: 'Emerald', hex: '#10b981', soft: 'rgba(16,185,129,0.18)', glow: 'rgba(16,185,129,0.35)' },
-      { name: 'Amber', hex: '#f59e0b', soft: 'rgba(245,158,11,0.18)', glow: 'rgba(245,158,11,0.35)' },
-      { name: 'Rose', hex: '#f43f5e', soft: 'rgba(244,63,94,0.18)', glow: 'rgba(244,63,94,0.35)' }
+      { name: 'Cobalt', hex: '#3b82f6', soft: 'rgba(59,130,246,0.18)', glow: 'rgba(59,130,246,0.34)' },
+      { name: 'Silver', hex: '#e5e7eb', soft: 'rgba(229,231,235,0.16)', glow: 'rgba(255,255,255,0.26)' },
+      { name: 'Emerald', hex: '#10b981', soft: 'rgba(16,185,129,0.18)', glow: 'rgba(16,185,129,0.34)' },
+      { name: 'Amber', hex: '#f59e0b', soft: 'rgba(245,158,11,0.18)', glow: 'rgba(245,158,11,0.34)' },
+      { name: 'Rose', hex: '#f43f5e', soft: 'rgba(244,63,94,0.18)', glow: 'rgba(244,63,94,0.34)' }
     ];
     const DEFAULT_MODEL = 'nvidia/nemotron-3.5-lightning:free';
-    const DEFAULT_PERSONAS = [
-      { id: 'p-default', name: 'Я', desc: 'Спокойный собеседник, без лишних деталей.' }
-    ];
+    const DEFAULT_PERSONAS = [{ id: 'p-default', name: 'Я', desc: 'Спокойный собеседник.' }];
     const DEFAULT_CHARS = [{
       id: 'char-rider',
       name: 'Райдер',
       desc: 'Сюжетный напарник',
       avatar: '',
       personaId: '',
-      greeting: '*прислоняется к стене и кивает в сторону неоновой вывески*\nНаконец-то ты здесь, {{user}}. Начнём с плана или сразу в дело?',
-      prompt: 'Ты — живой персонаж по имени {{char}} в ролевом диалоге для rirai. Не упоминай, что ты ИИ. Действия пиши в *звёздочках*, речь — обычным текстом.',
+      greeting: '*прислоняется к стене и кивает*\nНаконец-то ты здесь, {{user}}. Начнём с плана или сразу в дело?',
+      prompt: 'Ты — живой персонаж {{char}} в rirai. Не упоминай, что ты ИИ. Действия пиши в *звёздочках*, речь — обычным текстом.',
       memory: ''
     }];
 
@@ -435,11 +465,21 @@
     if (!chars.some(c => c.id === activeCharId)) activeCharId = chars[0].id;
 
     let editCharId = null, editMsgIdx = null, draftPersonaId = activePersonaId, busy = false;
-    let streamBubbleEl = null;
+    let abortCtrl = null, streamBubbleEl = null, userScrolledUp = false;
 
     const chatEl = document.getElementById('chat');
     const inp = document.getElementById('inp');
     const sendBtn = document.getElementById('sendBtn');
+    const sendIco = document.getElementById('sendIco');
+
+    function setBusyState(state) {
+      busy = state;
+      sendBtn.classList.toggle('stop', state);
+      sendIco.innerHTML = state
+        ? '<rect x="6" y="6" width="12" height="12" rx="2"/>'
+        : '<path d="M5 12h14M13 6l6 6-6 6"/>';
+      sendBtn.setAttribute('aria-label', state ? 'Остановить' : 'Отправить');
+    }
 
     function applyPrefs() {
       const a = ACCENTS.find(x => x.hex === accentHex) || ACCENTS[0];
@@ -466,15 +506,10 @@
     }
 
     function activeChar() { return chars.find(c => c.id === activeCharId) || chars[0]; }
-    function personaForChar(c) {
-      const id = c?.personaId || activePersonaId;
-      return personas.find(p => p.id === id) || personas[0];
-    }
+    function personaForChar(c) { return personas.find(p => p.id === (c?.personaId || activePersonaId)) || personas[0]; }
     function applyMacros(text, c) {
       const p = personaForChar(c);
-      return (text || '')
-        .replace(/\{\{user\}\}/g, p?.name || 'Я')
-        .replace(/\{\{char\}\}/g, c?.name || 'Персонаж');
+      return (text || '').replace(/\{\{user\}\}/g, p?.name || 'Я').replace(/\{\{char\}\}/g, c?.name || 'Персонаж');
     }
 
     function activeHist() {
@@ -496,6 +531,10 @@
       return `<div class="${cls}">${(c.name || '?')[0].toUpperCase()}</div>`;
     }
 
+    function scrollToBottom(force = false) {
+      if (force || !userScrolledUp) chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
     function renderSidebar() {
       const p = personaForChar(activeChar());
       document.getElementById('sb-persona-tag').textContent = `Персона: ${p.name}`;
@@ -504,18 +543,16 @@
       chars.forEach(c => {
         const el = document.createElement('div');
         el.className = 'char-card' + (c.id === activeCharId ? ' active' : '');
-        el.onclick = () => { activeCharId = c.id; saveAll(); renderSidebar(); renderChat(); toggleSidebar(false); };
+        el.onclick = () => { activeCharId = c.id; userScrolledUp = false; saveAll(); renderSidebar(); renderChat(); toggleSidebar(false); };
         el.innerHTML = `${avatarHTML(c)}<div class="char-meta"><div class="char-name">${c.name}</div><div class="char-sub">${c.desc || 'Без подписи'}</div></div>`;
         list.appendChild(el);
       });
     }
 
     function renderChat(showTyping = false) {
-      const c = activeChar();
-      const p = personaForChar(c);
+      const c = activeChar(), p = personaForChar(c);
       document.getElementById('hdr-name').textContent = c.name;
       document.getElementById('hdr-model').textContent = `${model} · ${p.name}`;
-
       const hist = activeHist();
       chatEl.innerHTML = '';
       streamBubbleEl = null;
@@ -525,14 +562,11 @@
         row.className = 'msg-row ' + m.role;
         const av = m.role === 'assistant' ? avatarHTML(c) : `<div class="avatar">${(p.name || 'Я')[0].toUpperCase()}</div>`;
         const text = m.role === 'assistant' ? m.variants[m.current] : m.content;
-
         let tools = '';
         if (m.role === 'assistant' && i === hist.length - 1) {
           tools += `<button class="t-btn" onclick="swipe(${i},-1)">‹</button><span>${m.current + 1}/${m.variants.length}</span><button class="t-btn" onclick="swipe(${i},1)">›</button>`;
         }
-        tools += `<button class="t-btn" onclick="openEdit(${i})">Правка</button>`;
-        tools += `<button class="t-btn" onclick="delMsg(${i})">Удалить</button>`;
-
+        tools += `<button class="t-btn" onclick="openEdit(${i})">Правка</button><button class="t-btn" onclick="delMsg(${i})">Удалить</button>`;
         row.innerHTML = `${av}<div class="msg-col"><div class="bubble">${fmt(text)}</div><div class="msg-tools">${tools}</div></div>`;
         chatEl.appendChild(row);
       });
@@ -544,13 +578,11 @@
         chatEl.appendChild(row);
         streamBubbleEl = row.querySelector('.bubble');
       }
-
-      chatEl.scrollTop = chatEl.scrollHeight;
+      scrollToBottom(true);
     }
 
     function buildMessages(histSlice) {
-      const c = activeChar();
-      const p = personaForChar(c);
+      const c = activeChar(), p = personaForChar(c);
       const sysParts = [applyMacros(c.prompt, c)];
       if (styleRules) sysParts.push('Правила стиля:\n' + styleRules);
       if (bannedWords.trim()) sysParts.push('Не используй слова/фразы: ' + bannedWords.trim());
@@ -562,16 +594,18 @@
     }
 
     async function streamReply(histSlice) {
+      abortCtrl = new AbortController();
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: abortCtrl.signal,
         body: JSON.stringify({ messages: buildMessages(histSlice), model, temperature: temp, stream: true })
       });
       if (!res.ok) throw new Error(await res.text());
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
-      let buf = '', targetText = '', shownText = '', streamDone = false;
+      let buf = '', targetText = '', shownText = '', streamDone = false, stopped = false;
 
       const paceLoop = new Promise(resolve => {
         let lastTime = 0;
@@ -582,12 +616,12 @@
             if (!lastTime || now - lastTime >= 16) {
               shownText = targetText.slice(0, shownText.length + speed);
               if (streamBubbleEl) {
-                streamBubbleEl.innerHTML = fmt(shownText) + (streamDone && shownText.length >= targetText.length ? '' : '<span class="stream-caret"></span>');
-                chatEl.scrollTop = chatEl.scrollHeight;
+                streamBubbleEl.innerHTML = fmt(shownText) + ((streamDone || stopped) && shownText.length >= targetText.length ? '' : '<span class="stream-caret"></span>');
+                scrollToBottom(false);
               }
               lastTime = now;
             }
-          } else if (streamDone) {
+          } else if (streamDone || stopped) {
             if (streamBubbleEl && shownText) streamBubbleEl.innerHTML = fmt(shownText);
             resolve();
             return;
@@ -614,18 +648,27 @@
             } catch {}
           }
         }
+      } catch (e) {
+        if (e.name === 'AbortError') stopped = true;
+        else throw e;
       } finally {
         streamDone = true;
+        abortCtrl = null;
       }
 
       await paceLoop;
-      return targetText || '…';
+      return stopped ? (shownText || targetText || '…') : (targetText || '…');
+    }
+
+    function onActionBtn() {
+      if (busy && abortCtrl) { abortCtrl.abort(); return; }
+      send();
     }
 
     async function send() {
       const text = inp.value.trim();
       if (!text || busy) return;
-      busy = true; sendBtn.disabled = true;
+      setBusyState(true); userScrolledUp = false;
 
       const hist = activeHist();
       hist.push({ role: 'user', content: text });
@@ -639,17 +682,16 @@
       } catch (e) {
         alert('Ошибка: ' + e.message); renderChat(false);
       }
-      busy = false; sendBtn.disabled = false;
+      setBusyState(false);
     }
 
     async function swipe(idx, dir) {
       if (busy) return;
-      const hist = activeHist();
-      const m = hist[idx];
+      const hist = activeHist(), m = hist[idx];
       if (dir === -1 && m.current > 0) { m.current--; saveAll(); renderChat(); return; }
       if (dir === 1 && m.current < m.variants.length - 1) { m.current++; saveAll(); renderChat(); return; }
       if (dir === 1) {
-        busy = true; sendBtn.disabled = true;
+        setBusyState(true); userScrolledUp = false;
         const slice = hist.slice(0, idx);
         renderChat(true);
         try {
@@ -657,13 +699,12 @@
           m.variants.push(reply); m.current = m.variants.length - 1;
           saveAll(); renderChat(false);
         } catch (e) { alert('Ошибка: ' + e.message); renderChat(false); }
-        busy = false; sendBtn.disabled = false;
+        setBusyState(false);
       }
     }
 
     function regenLast() {
-      const hist = activeHist();
-      const i = hist.length - 1;
+      const hist = activeHist(), i = hist.length - 1;
       if (i >= 0 && hist[i].role === 'assistant') swipe(i, 1);
     }
 
@@ -674,16 +715,14 @@
       document.getElementById('editModal').classList.add('open');
     }
     function saveEdit() {
-      const m = activeHist()[editMsgIdx];
-      const v = document.getElementById('editInp').value;
+      const m = activeHist()[editMsgIdx], v = document.getElementById('editInp').value;
       if (m.role === 'assistant') m.variants[m.current] = v; else m.content = v;
       saveAll(); renderChat(); closeModals();
     }
     function delMsg(i) { activeHist().splice(i, 1); saveAll(); renderChat(); }
     function clearChat() {
       if (!confirm('Очистить диалог?')) return;
-      const c = activeChar();
-      const greet = applyMacros(c.greeting, c);
+      const c = activeChar(), greet = applyMacros(c.greeting, c);
       chats[activeCharId] = greet ? [{ role: 'assistant', variants: [greet], current: 0 }] : [];
       saveAll(); renderChat();
     }
@@ -711,13 +750,9 @@
     function saveChar() {
       const name = document.getElementById('cName').value.trim(); if (!name) return alert('Укажи имя');
       const data = {
-        name,
-        desc: document.getElementById('cDesc').value.trim(),
-        personaId: document.getElementById('cPersonaSelect').value,
-        avatar: document.getElementById('cAvatar').value.trim(),
-        greeting: document.getElementById('cGreeting').value.trim(),
-        prompt: document.getElementById('cPrompt').value.trim(),
-        memory: document.getElementById('cMemory').value.trim()
+        name, desc: document.getElementById('cDesc').value.trim(), personaId: document.getElementById('cPersonaSelect').value,
+        avatar: document.getElementById('cAvatar').value.trim(), greeting: document.getElementById('cGreeting').value.trim(),
+        prompt: document.getElementById('cPrompt').value.trim(), memory: document.getElementById('cMemory').value.trim()
       };
       if (editCharId) Object.assign(chars.find(x => x.id === editCharId), data);
       else { const id = 'char-' + Date.now(); chars.push({ id, ...data }); activeCharId = id; }
@@ -730,15 +765,9 @@
       saveAll(); renderSidebar(); renderChat(); closeModals();
     }
 
-    function openPersonasModal() {
-      draftPersonaId = activePersonaId;
-      renderPersonasList();
-      fillPersonaDraft();
-      document.getElementById('personasModal').classList.add('open');
-    }
+    function openPersonasModal() { draftPersonaId = activePersonaId; renderPersonasList(); fillPersonaDraft(); document.getElementById('personasModal').classList.add('open'); }
     function renderPersonasList() {
-      const box = document.getElementById('personaList');
-      box.innerHTML = '';
+      const box = document.getElementById('personaList'); box.innerHTML = '';
       personas.forEach(p => {
         const el = document.createElement('div');
         el.className = 'persona-item' + (p.id === activePersonaId ? ' active' : '');
@@ -749,25 +778,14 @@
     }
     function fillPersonaDraft() {
       const p = personas.find(x => x.id === draftPersonaId) || personas[0];
-      document.getElementById('pName').value = p?.name || '';
-      document.getElementById('pDesc').value = p?.desc || '';
+      document.getElementById('pName').value = p?.name || ''; document.getElementById('pDesc').value = p?.desc || '';
     }
-    function newPersonaDraft() {
-      draftPersonaId = null;
-      document.getElementById('pName').value = '';
-      document.getElementById('pDesc').value = '';
-    }
+    function newPersonaDraft() { draftPersonaId = null; document.getElementById('pName').value = ''; document.getElementById('pDesc').value = ''; }
     function savePersonaDraft() {
       const name = document.getElementById('pName').value.trim(); if (!name) return alert('Укажи имя персоны');
       const desc = document.getElementById('pDesc').value.trim();
-      if (draftPersonaId) {
-        const p = personas.find(x => x.id === draftPersonaId);
-        if (p) { p.name = name; p.desc = desc; }
-      } else {
-        const id = 'p-' + Date.now();
-        personas.push({ id, name, desc });
-        activePersonaId = id;
-      }
+      if (draftPersonaId) { const p = personas.find(x => x.id === draftPersonaId); if (p) { p.name = name; p.desc = desc; } }
+      else { const id = 'p-' + Date.now(); personas.push({ id, name, desc }); activePersonaId = id; }
       saveAll(); renderPersonasList(); renderSidebar(); renderChat(); closeModals();
     }
 
@@ -794,11 +812,7 @@
       bannedWords = document.getElementById('bannedInp').value.trim();
       model = document.getElementById('modelInp').value.trim() || DEFAULT_MODEL;
       temp = Math.min(1.3, Math.max(0.1, parseFloat(document.getElementById('tempInp').value) || 0.85));
-      uiPrefs = {
-        compact: document.getElementById('compactChk').checked,
-        hideUserAv: document.getElementById('hideUserAvChk').checked,
-        quietTools: document.getElementById('quietToolsChk').checked
-      };
+      uiPrefs = { compact: document.getElementById('compactChk').checked, hideUserAv: document.getElementById('hideUserAvChk').checked, quietTools: document.getElementById('quietToolsChk').checked };
       applyPrefs(); saveAll(); renderChat(); closeModals();
     }
 
@@ -822,8 +836,7 @@
           if (d.model) model = d.model;
           if (d.temp) temp = d.temp;
           if (d.accentHex) accentHex = d.accentHex;
-          activeCharId = chars[0].id;
-          applyPrefs(); saveAll(); renderSidebar(); renderChat();
+          activeCharId = chars[0].id; applyPrefs(); saveAll(); renderSidebar(); renderChat();
         } catch { alert('Битый JSON'); }
       };
       r.readAsText(f);
@@ -836,6 +849,9 @@
     }
     function closeModals() { document.querySelectorAll('.overlay').forEach(el => el.classList.remove('open')); }
 
+    chatEl.addEventListener('scroll', () => {
+      userScrolledUp = chatEl.scrollHeight - chatEl.scrollTop - chatEl.clientHeight > 80;
+    });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
     inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 150) + 'px'; });
 
